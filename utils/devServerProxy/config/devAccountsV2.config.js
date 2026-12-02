@@ -7,6 +7,7 @@ import FR from './FR';
 import DE from './DE';
 import AT from './AT';
 import CA from './CA';
+import MIXED from './MIXED';
 
 // Note that these values are solely mock structures for development purposes
 // that are not guaranteed to be reflective of what is in production
@@ -19,5 +20,6 @@ export default {
     ...FR,
     ...DE,
     ...AT,
-    ...CA
+    ...CA,
+    ...MIXED
 };

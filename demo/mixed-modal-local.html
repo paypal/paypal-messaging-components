@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Mixed APR modal - LOCAL source (PR head)</title>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+        <script src="//localhost.paypal.com:8091/modal.js"></script>
+    </head>
+    <body style="font-family: sans-serif; padding: 16px">
+        <h3>Mixed APR modal - LOCAL source (PR head)</h3>
+        <p><code>//localhost.paypal.com:8091/modal.js</code></p>
+        <form id="controls">
+            <label
+                >Account
+                <select name="account">
+                    <option>DEV_ES_MIXED_APR</option>
+                    <option>DEV_IT_MIXED_APR</option>
+                    <option>DEV_US_MIXED_APR</option>
+                    <option>DEV_ES_LONG_TERM</option>
+                    <option>DEV_ES_LONG_TERM_0APR</option>
+                    <option>DEV_ES_MULTI</option>
+                    <option>DEV_IT_LONG_TERM</option>
+                    <option>DEV_US_LONG_TERM</option>
+                </select>
+            </label>
+            <label>Amount <input name="amount" size="8" /></label>
+            <button type="submit">Apply</button>
+        </form>
+        <p><button class="learn-more">Open modal</button></p>
+        <script>
+            const q = new URLSearchParams(location.search);
+            const account = q.get('account') || 'DEV_ES_MIXED_APR';
+            const amount = q.get('amount') || '1200';
+            document.querySelector('[name=account]').value = account;
+            document.querySelector('[name=amount]').value = amount;
+            const modal = window.paypal.MessagesModal({ account, amount, offer: 'PAY_LATER_LONG_TERM' });
+            document.querySelector('.learn-more').addEventListener('click', () => modal.show());
+        </script>
+    </body>
+</html>
