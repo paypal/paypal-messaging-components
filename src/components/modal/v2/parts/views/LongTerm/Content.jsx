@@ -61,7 +61,7 @@ export const getAPRDetails = ({ offers, genericDisclaimer, disclaimer: { zeroAPR
                     aprDisclaimer: disclaimer?.zeroAPR ?? zeroAPR,
                     aprType: 'zeroAPR'
                 };
-            } else if (mixedAPR) {
+            } else if (disclaimer?.mixedAPR) {
                 // if mixedAPR disclaimer content exists, use it as the global disclaimer for all offers
                 acc[meta.total_payments] = {
                     aprDisclaimer: disclaimer?.mixedAPR ?? mixedAPR,
