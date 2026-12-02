@@ -41,8 +41,7 @@ export const ShortTerm = ({
         preapproved,
         showPreapprovedBadge,
         showPromoContent,
-        prequalExperience,
-        product
+        prequalExperience
     },
     openProductList,
     useNewCheckoutDesign,
@@ -53,7 +52,6 @@ export const ShortTerm = ({
     const { amount, onClick, onClose } = useXProps();
     const spendingPowerClickTitle = 'Check Spending Power';
     const handlePrequalification = usePrequalification(spendingPowerClickTitle, onClick, {
-        offer: product,
         amount,
         payerId
     });

@@ -88,7 +88,7 @@ export const LongTerm = ({
         offerTerms,
         spendingPowerSubtext
     },
-    productMeta: { useV4Design, useV5Design, showPromoContent, prequalExperience, product },
+    productMeta: { useV4Design, useV5Design, showPromoContent, prequalExperience },
     openProductList,
     useNewCheckoutDesign,
     use5Dot1Design,
@@ -99,7 +99,6 @@ export const LongTerm = ({
     const { views, country, payerId } = useServerData();
     const spendingPowerClickTitle = 'Check Spending Power';
     const handlePrequalification = usePrequalification(spendingPowerClickTitle, onClick, {
-        offer: product,
         amount,
         payerId
     });
