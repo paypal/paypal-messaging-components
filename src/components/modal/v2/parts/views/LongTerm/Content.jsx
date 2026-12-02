@@ -61,10 +61,18 @@ export const getAPRDetails = ({ offers, genericDisclaimer, disclaimer: { zeroAPR
                     aprDisclaimer: disclaimer?.zeroAPR ?? zeroAPR,
                     aprType: 'zeroAPR'
                 };
-            } else {
+            } else if (disclaimer?.mixedAPR) {
+                // if mixedAPR disclaimer content exists, use it as the global disclaimer for all offers
                 acc[meta.total_payments] = {
                     aprDisclaimer: disclaimer?.mixedAPR ?? mixedAPR,
                     aprType: 'mixedAPR'
+                };
+            } else {
+                // if mixedAPR disclaimer content does not exist, use each offer's individual APR type
+                const isZeroAPR = meta?.apr?.replace?.('.00', '') === '0';
+                acc[meta.total_payments] = {
+                    aprDisclaimer: isZeroAPR ? disclaimer?.zeroAPR ?? zeroAPR : disclaimer?.nonZeroAPR ?? nonZeroAPR,
+                    aprType: isZeroAPR ? 'zeroAPR' : 'nonZeroAPR'
                 };
             }
 
