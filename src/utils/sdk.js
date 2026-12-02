@@ -231,23 +231,56 @@ export const isScriptBeingDestroyed = () => {
 };
 
 export function getPayPalDomain() {
-    if (getEnv() !== 'production' && getEnv() !== 'sandbox') {
+    const env = getEnv();
+    if (env !== 'production' && env !== 'sandbox') {
+        // Check if modal passed domain through xprops (for popup windows)
+        if (window.__MODAL_TEST_DOMAIN__) {
+            return window.__MODAL_TEST_DOMAIN__;
+        }
+
         const testEnviroment = window.__TEST_ENV__ ?? __MESSAGES__.__TEST_ENV__;
 
         if (testEnviroment) {
             return testEnviroment;
         }
 
+        // Try to get parent window origin if in iframe (for QA environments like te-capc-disclosures.qa.paypal.com)
+        try {
+            if (window.top && window.top !== window && window.top.location) {
+                const topOrigin = window.top.location.origin;
+                // eslint-disable-next-line security/detect-unsafe-regex
+                if (topOrigin && topOrigin.match(/\.paypal\.com(:\d+)?$/)) {
+                    return topOrigin;
+                }
+            }
+        } catch (e) {
+            // Cross-origin iframe access denied; fall through
+        }
+
+        // Check current window origin
         // eslint-disable-next-line security/detect-unsafe-regex
         if (window.location.origin.match(/\.paypal\.com(:\d+)?$/)) {
             return window.location.origin;
+        }
+
+        // Try to infer from referrer if available
+        try {
+            if (document.referrer) {
+                const referrerUrl = new URL(document.referrer);
+                // eslint-disable-next-line security/detect-unsafe-regex
+                if (referrerUrl.origin.match(/\.paypal\.com(:\d+)?$/)) {
+                    return referrerUrl.origin;
+                }
+            }
+        } catch (e) {
+            // Referrer parsing failed; fall through
         }
     }
 
     if (__MESSAGES__.__TARGET__ === 'SDK') {
         return getSDKPayPalDomain();
     } else {
-        const domain = __MESSAGES__.__DOMAIN__[`__${getEnv().toUpperCase()}__`];
+        const domain = __MESSAGES__.__DOMAIN__[`__${env.toUpperCase()}__`];
 
         if (domain) {
             return domain;
