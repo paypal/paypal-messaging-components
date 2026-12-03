@@ -98,7 +98,7 @@ export function setupTabTrap() {
             if (e.shiftKey && document.activeElement === tabArray[0]) {
                 e.preventDefault();
                 tabArray[tabArray.length - 1].focus();
-            } else if (document.activeElement === tabArray[tabArray.length - 1]) {
+            } else if (!e.shiftKey && document.activeElement === tabArray[tabArray.length - 1]) {
                 e.preventDefault();
                 tabArray[0].focus();
             }
@@ -154,10 +154,10 @@ export function createPrequalToken() {
  * @param {Object} params - query parameters to append to the URL
  */
 export function openPrequalification(params = {}) {
-    const { offer } = params;
+    const { offer, amount, payerId } = params;
     const token = createPrequalToken();
     const baseUrl = getGlobalUrl('PREQUALIFICATION');
-    const query = Object.entries({ offer })
+    const query = Object.entries({ offer, amount, payer_id: payerId })
         .filter(([, val]) => typeof val !== 'undefined' && val !== null && val !== '')
         // Encode values to keep URL valid; keys are expected to be safe identifiers.
         .map(([key, val]) => `${key}=${encodeURIComponent(val)}`)

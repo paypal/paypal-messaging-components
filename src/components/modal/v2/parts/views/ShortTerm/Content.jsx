@@ -9,6 +9,7 @@ import ProductListLink from '../../ProductListLink';
 import InlineLinks from '../../InlineLinks';
 import Button from '../../Button';
 import OfferTerms from '../../OfferTerms';
+import InfoSection from '../../InfoSection';
 import Icon from '../../Icon';
 import styles from './styles.scss';
 
@@ -27,7 +28,10 @@ export const ShortTerm = ({
         learnMoreLink,
         cta,
         offerTerms,
-        spendingPowerSubtext
+        spendingPowerSubtext,
+        cashbackOffer,
+        spendingPowerSection,
+        autopayMethodSection
     },
     productMeta: {
         qualifying,
@@ -45,11 +49,13 @@ export const ShortTerm = ({
     use5Dot1Design,
     useDarkMode
 }) => {
-    const { views, country } = useServerData();
-    const { onClick, onClose } = useXProps();
+    const { views, country, payerId } = useServerData();
+    const { amount, onClick, onClose } = useXProps();
     const spendingPowerClickTitle = 'Check Spending Power';
     const handlePrequalification = usePrequalification(spendingPowerClickTitle, onClick, {
-        offer: product
+        offer: product,
+        amount,
+        payerId
     });
 
     const isQualifying = qualifying === 'true';
@@ -150,7 +156,7 @@ export const ShortTerm = ({
     };
 
     const hasInstallments = Object.keys(estimatedInstallments?.items ?? {}).length;
-    const elements = hasInstallments ? estimatedInstallments?.items : donutTimestamps;
+    const elements = hasInstallments ? estimatedInstallments?.items : donutTimestamps ?? [];
 
     // regex replaces EUR with the euro symbol €
     const localeFormattedPayment = periodicPayment.replace(/(\s?EUR)/g, ' €');
@@ -165,30 +171,32 @@ export const ShortTerm = ({
                     } ${countryClassName}`}
                 >
                     <div className="content__col">
-                        <div className={`content__row donuts ${useNewCheckoutDesign === 'true' ? 'checkout' : ''}`}>
-                            <div className="donuts__container">
-                                {elements.map((installment, index) => (
-                                    <Donut
-                                        key={index}
-                                        useV4Design={useV4Design}
-                                        useV5Design={useV5Design}
-                                        use5Dot1Design={use5Dot1Design}
-                                        useNewCheckoutDesign={useNewCheckoutDesign}
-                                        useDarkMode={useDarkMode}
-                                        qualifying={qualifying}
-                                        // regex replaces EUR with the euro symbol €
-                                        periodicPayment={
-                                            installment?.total_payment
-                                                ? installment.total_payment.replace(/(\s?EUR)/g, ' €')
-                                                : localeFormattedPayment
-                                        }
-                                        currentNum={index + 1}
-                                        timeStamp={installment?.payment_date ?? donutTimestamps[index]}
-                                        numOfPayments={elements.length}
-                                    />
-                                ))}
+                        {elements.length > 0 && (
+                            <div className={`content__row donuts ${useNewCheckoutDesign === 'true' ? 'checkout' : ''}`}>
+                                <div className="donuts__container">
+                                    {elements.map((installment, index) => (
+                                        <Donut
+                                            key={index}
+                                            useV4Design={useV4Design}
+                                            useV5Design={useV5Design}
+                                            use5Dot1Design={use5Dot1Design}
+                                            useNewCheckoutDesign={useNewCheckoutDesign}
+                                            useDarkMode={useDarkMode}
+                                            qualifying={qualifying}
+                                            // regex replaces EUR with the euro symbol €
+                                            periodicPayment={
+                                                installment?.total_payment
+                                                    ? installment.total_payment.replace(/(\s?EUR)/g, ' €')
+                                                    : localeFormattedPayment
+                                            }
+                                            currentNum={index + 1}
+                                            timeStamp={installment?.payment_date ?? donutTimestamps?.[index]}
+                                            numOfPayments={elements.length}
+                                        />
+                                    ))}
+                                </div>
                             </div>
-                        </div>
+                        )}
                         {showPreapprovalContent && (
                             <PreapprovalDisclaimer
                                 preapprovalDisclaimerBody={preapprovalDisclaimerBody}
@@ -212,6 +220,18 @@ export const ShortTerm = ({
                                 bullets={offerTerms.bullets}
                                 footer={offerTerms.footer}
                                 seeTermsLink={offerTerms.seeTermsLink}
+                            />
+                        )}
+                        {spendingPowerSection && (
+                            <InfoSection
+                                headline={spendingPowerSection.headline}
+                                paragraphs={spendingPowerSection.paragraphs}
+                            />
+                        )}
+                        {autopayMethodSection && (
+                            <InfoSection
+                                headline={autopayMethodSection.headline}
+                                paragraphs={autopayMethodSection.paragraphs}
                             />
                         )}
                     </div>
@@ -238,6 +258,15 @@ export const ShortTerm = ({
             <div className={`content__row productLink${isPrequalExperience ? ' prequal-fixed-offset' : ''}`}>
                 <div className="productLink__container">{renderProductListLink()}</div>
             </div>
+            {cashbackOffer && (
+                <div
+                    className={`content__row disclosure cashback-offer ${useV5Design === 'true' ? 'v5Design' : ''} ${
+                        useDarkMode ? 'darkMode' : ''
+                    } ${countryClassName}`}
+                >
+                    <InlineLinks text={cashbackOffer} />
+                </div>
+            )}
             <div className="content__row">{renderCheckoutCtaButton()}</div>
         </Fragment>
     );

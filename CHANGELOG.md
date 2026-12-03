@@ -1,5 +1,84 @@
 # Changelog
 
+## [1.101.0](https://github.com/paypal/paypal-messaging-components/compare/v1.100.0...v1.101.0) (2026-10-22)
+
+
+### Features
+
+* Learn more modal enhancements (DTGPLUPBLR-591) ([#1446](https://github.com/paypal/paypal-messaging-components/issues/1446)) ([3a7d7e4](https://github.com/paypal/paypal-messaging-components/commit/3a7d7e4411258772ac82a25c180982aa8770d801))
+
+## [1.100.0](https://github.com/paypal/paypal-messaging-components/compare/v1.99.1...v1.100.0) (2026-10-22)
+
+
+### Features
+
+* add analytics for inline handler attribute usage ([#1431](https://github.com/paypal/paypal-messaging-components/issues/1431)) ([3d250d4](https://github.com/paypal/paypal-messaging-components/commit/3d250d4829411f8ff2b8959befeb1edefe2f55c8))
+
+
+### Code Refactoring
+
+* sync FR CCDII disclosure content (Pi4x, Pay Monthly) ([#1448](https://github.com/paypal/paypal-messaging-components/issues/1448)) ([c60387f](https://github.com/paypal/paypal-messaging-components/commit/c60387f48ce001c0d3eb24fdafd31c1ceb78ee6c))
+* update us pm modal disclosure ([#1442](https://github.com/paypal/paypal-messaging-components/issues/1442)) ([971ca8d](https://github.com/paypal/paypal-messaging-components/commit/971ca8d5e21ab183a76e5ca5f05ac097414fee88))
+
+### [1.99.1](https://github.com/paypal/paypal-messaging-components/compare/v1.99.0...v1.99.1) (2026-10-15)
+
+
+### Bug Fixes
+
+* Tile component jsx ([#1445](https://github.com/paypal/paypal-messaging-components/issues/1445)) ([d4b4970](https://github.com/paypal/paypal-messaging-components/commit/d4b497016e3a636bf7e8e87e0c5768decda7a202))
+
+
+### Code Refactoring
+
+* CCD2 AT Pay monthly modal changes(DTCRCMERC-5681) ([#1435](https://github.com/paypal/paypal-messaging-components/issues/1435)) ([0151cdb](https://github.com/paypal/paypal-messaging-components/commit/0151cdbfd0782bdcb13b79552222940e918835ad))
+* CCD2 AT pi30 modal changes(DTCRCMERC-5680) ([#1434](https://github.com/paypal/paypal-messaging-components/issues/1434)) ([49a4ad6](https://github.com/paypal/paypal-messaging-components/commit/49a4ad60610b2f041fa68cf18e08d5f69234197d))
+* CCD2 AT product list modal changes (DTCRCMERC-5682) ([#1433](https://github.com/paypal/paypal-messaging-components/issues/1433)) ([706d0b1](https://github.com/paypal/paypal-messaging-components/commit/706d0b1b594ca0cbf22fdc7a4fbdc23867aa9411))
+* CCD2 DE Pay monthly modal changes(DTCRCMERC-5678) ([#1438](https://github.com/paypal/paypal-messaging-components/issues/1438)) ([5566fa7](https://github.com/paypal/paypal-messaging-components/commit/5566fa7efaf80351d0be4b164435f032c203039f))
+* CCD2 DE pi30 modal changes (DTCRCMERC-5677) ([#1437](https://github.com/paypal/paypal-messaging-components/issues/1437)) ([9feafc6](https://github.com/paypal/paypal-messaging-components/commit/9feafc66c4fa04201096bf92212717fe4afe205c))
+* CCD2 DE product list modal changes(DTCRCMERC-5679) ([#1436](https://github.com/paypal/paypal-messaging-components/issues/1436)) ([24c8e90](https://github.com/paypal/paypal-messaging-components/commit/24c8e901b31e7657767a99abc24bdc1e95581900))
+* update apple content ([#1440](https://github.com/paypal/paypal-messaging-components/issues/1440)) ([26aff56](https://github.com/paypal/paypal-messaging-components/commit/26aff56c1e626dbcf729d65b5016202386f03634))
+
+## [1.99.0](https://github.com/paypal/paypal-messaging-components/compare/v1.98.0...v1.99.0) (2026-10-08)
+
+
+### Features
+
+* pass prequal amt ([#1413](https://github.com/paypal/paypal-messaging-components/issues/1413)) ([b56476e](https://github.com/paypal/paypal-messaging-components/commit/b56476ed75cb1d19b54dd40ec7e0226a37df7655))
+
+
+### Bug Fixes
+
+* fix voiceover issues ([#1429](https://github.com/paypal/paypal-messaging-components/issues/1429)) ([832f995](https://github.com/paypal/paypal-messaging-components/commit/832f9958fafa03d98cdcebfaaace3b5e468cf07e))
+
+## [1.98.0](https://github.com/paypal/paypal-messaging-components/compare/v1.97.0...v1.98.0) (2026-09-28)
+
+
+### Features
+
+* add CCDII disclaimer to FR PL messages (DTCRCMERC-5616) ([#1399](https://github.com/paypal/paypal-messaging-components/issues/1399)) ([d9f07d7](https://github.com/paypal/paypal-messaging-components/commit/d9f07d76e389d396ae66ec672027658ba26da800))
+* add modal color ([#1427](https://github.com/paypal/paypal-messaging-components/issues/1427)) ([f4a5277](https://github.com/paypal/paypal-messaging-components/commit/f4a5277855cbf1ed6f9589f2eee16de8c04410d0))
+* ca long term msgs ([#1397](https://github.com/paypal/paypal-messaging-components/issues/1397)) ([a25b382](https://github.com/paypal/paypal-messaging-components/commit/a25b38248bf8580b1ff657ffb15070da887433bb))
+* render CCDII credit warning in FR Pay in 4X modal ([#1402](https://github.com/paypal/paypal-messaging-components/issues/1402)) ([8e0ab5f](https://github.com/paypal/paypal-messaging-components/commit/8e0ab5f5c79b10d853f9f5959ad9c9451cd3e3ac))
+* render CCDII credit warning in FR Pay Monthly modal ([#1403](https://github.com/paypal/paypal-messaging-components/issues/1403)) ([c8866d4](https://github.com/paypal/paypal-messaging-components/commit/c8866d45ef83151ee18cfe224e49d1ade7d0d97a))
+* render CCDII credit warning in FR Product List modal ([#1404](https://github.com/paypal/paypal-messaging-components/issues/1404)) ([a6dbdfc](https://github.com/paypal/paypal-messaging-components/commit/a6dbdfc40088c1ba41ec72de99c0132bf4bf1016))
+
+
+### Bug Fixes
+
+* make modals accessible (DTCRCMERC-5668) ([#1417](https://github.com/paypal/paypal-messaging-components/issues/1417)) ([b95b483](https://github.com/paypal/paypal-messaging-components/commit/b95b48377b9499d94d49e0840da4ea4e73bdddfd))
+
+
+### Reverts
+
+* Revert "refactor: remove old modal color (#1426) ([022421e](https://github.com/paypal/paypal-messaging-components/commit/022421e4deddb60108534b0257a29d081af5a5d2)), closes [#1426](https://github.com/paypal/paypal-messaging-components/issues/1426)
+
+
+### Code Refactoring
+
+* add Austria CCDII messaging disclaimer ([#1411](https://github.com/paypal/paypal-messaging-components/issues/1411)) ([30b3e76](https://github.com/paypal/paypal-messaging-components/commit/30b3e76da29fb167eda3e0960406b8a673c5b06c))
+* remove old modal color ([#1424](https://github.com/paypal/paypal-messaging-components/issues/1424)) ([03b0ad0](https://github.com/paypal/paypal-messaging-components/commit/03b0ad00c3b4a9102a2ab1b2d894c76f1b6617e5))
+* update AT style ([#1423](https://github.com/paypal/paypal-messaging-components/issues/1423)) ([f158cf4](https://github.com/paypal/paypal-messaging-components/commit/f158cf436711362508e33f5e7534dfecc60f3d57))
+
 ## [1.97.0](https://github.com/paypal/paypal-messaging-components/compare/v1.96.0...v1.97.0) (2026-09-17)
 
 

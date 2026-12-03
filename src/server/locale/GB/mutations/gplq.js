@@ -16,8 +16,8 @@ export default {
             'default',
             ({ textSize }) => ({
                 styles: [
-                    xSmallFallback(textSize * 16),
-                    textWrap(textSize * 32, textSize, 'GB'),
+                    xSmallFallback(textSize * 18),
+                    textWrap(textSize * 64, textSize, 'GB'),
                     messageLogoWidth(false, textSize * 4, textSize * 1.25),
                     `.weak { display: none}`,
                     addPeriod()
@@ -26,7 +26,7 @@ export default {
                 headline: [
                     {
                         tag: 'medium',
-                        br: ['payments']
+                        br: ['Credit']
                     },
                     { tag: 'xsmall' }
                 ],
@@ -40,8 +40,8 @@ export default {
                     `@media screen and (max-width: ${
                         textSize * 14.15
                     }px) { .message__headline > .tag--medium > span > span:first-child { white-space: normal; } }`,
-                    xSmallFallback(textSize * 10.75),
-                    setLogoTop(textSize * 32 + 10),
+                    xSmallFallback(textSize * 18),
+                    setLogoTop(textSize * 62 + 10),
                     messageLogoWidth(textSize * 6, textSize * 4, textSize * 1.25),
                     `.weak { display: none}`,
                     addPeriod()
@@ -55,7 +55,7 @@ export default {
                     `@media screen and (max-width: ${
                         textSize * 14.15
                     }px) { .message__headline > .tag--medium > span > span:first-child { white-space: normal; } }`,
-                    xSmallFallback(textSize * 10.75),
+                    xSmallFallback(textSize * 18),
                     messageLogoWidth(textSize * 6, textSize * 4, textSize * 1.25),
                     `.weak { display: none}`,
                     addPeriod()
@@ -67,8 +67,8 @@ export default {
             ({ textSize }) => ({
                 styles: [
                     `@media screen and (max-width: ${textSize * 10.6}px) { .message__content { white-space: nowrap; }}`,
-                    textWrap(textSize * 32, textSize, 'GB'),
-                    xSmallFallback(textSize * 11.5),
+                    textWrap(textSize * 62, textSize, 'GB'),
+                    xSmallFallback(textSize * 18),
                     altNoWrap(textSize * 10.6),
                     messageLogoWidth(textSize * 1.75, textSize * 4, textSize * 1.25),
                     `.weak { display: none}`,
@@ -85,8 +85,8 @@ export default {
                 headline: [
                     {
                         tag: 'medium',
-                        br: ['on'],
-                        replace: [['purchases.', 'purchases']]
+                        br: ['Credit'],
+                        replace: [[/\.$/, '']]
                     },
                     {
                         tag: 'xsmall.2',
@@ -103,8 +103,8 @@ export default {
                 headline: [
                     {
                         tag: 'medium',
-                        br: ['on'],
-                        replace: [['purchases.', 'purchases']]
+                        br: ['Credit'],
+                        replace: [[/\.$/, '']]
                     },
                     {
                         tag: 'xsmall.2',
@@ -155,7 +155,7 @@ export default {
                     },
                     {
                         tag: 'medium',
-                        br: ['payments']
+                        br: ['Later?']
                     }
                 ],
                 styles: [
