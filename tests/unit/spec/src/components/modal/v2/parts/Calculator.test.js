@@ -13,6 +13,7 @@ jest.mock('src/components/modal/v2/lib', () => ({
     useXProps: () => mockUseXProps(),
     delocalize: value => value,
     getDisplayValue: value => value,
+    getAmountEndIndex: value => jest.requireActual('src/components/modal/v2/lib/locale').getAmountEndIndex(value),
     getComputedVariables: () => ({
         minAmount: 49,
         maxAmount: 10000,
@@ -171,5 +172,41 @@ describe('Calculator loading announcement', () => {
 
         expect(screen.getByRole('status')).toHaveTextContent(expectedLabel);
         expect(container.querySelector('.content-column[aria-live="polite"]')).toHaveAttribute('aria-busy', 'true');
+    });
+});
+
+describe('Calculator currency suffix backspace', () => {
+    beforeEach(() => {
+        mockUseXProps.mockReturnValue({ amount: 30 });
+    });
+
+    test.each([
+        ['$30 CAD', 3],
+        ['$1,200.5 CAD', 8],
+        ['30 $ CA', 2]
+    ])('moves the cursor out of the suffix on Backspace for %s', (value, expectedIndex) => {
+        mockUseCalculator.mockReturnValue({ ...defaultCalculatorState, value });
+        renderCalculator();
+
+        const input = screen.getByRole('textbox');
+        input.setSelectionRange(value.length, value.length);
+        fireEvent.keyDown(input, { key: 'Backspace' });
+
+        expect(input.selectionStart).toBe(expectedIndex);
+        expect(input.selectionEnd).toBe(expectedIndex);
+    });
+
+    test('does not move the cursor when it is already inside the amount or a range is selected', () => {
+        mockUseCalculator.mockReturnValue({ ...defaultCalculatorState, value: '$30 CAD' });
+        renderCalculator();
+
+        const input = screen.getByRole('textbox');
+        input.setSelectionRange(2, 2);
+        fireEvent.keyDown(input, { key: 'Backspace' });
+        expect(input.selectionStart).toBe(2);
+
+        input.setSelectionRange(0, 7);
+        fireEvent.keyDown(input, { key: 'Backspace' });
+        expect([input.selectionStart, input.selectionEnd]).toEqual([0, 7]);
     });
 });
