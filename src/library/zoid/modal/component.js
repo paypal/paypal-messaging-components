@@ -8,6 +8,7 @@ import {
     getMeta,
     getEnv,
     getGlobalUrl,
+    getPayPalDomain,
     createGlobalVariableGetter,
     getCurrentTime,
     getLibraryVersion,
@@ -158,6 +159,15 @@ export default createGlobalVariableGetter('__paypal_credit_modal__', () =>
                 queryParam: 'contextual_components',
                 required: false,
                 value: validate.contextualComponents
+            },
+            testDomain: {
+                type: 'string',
+                queryParam: false,
+                required: false,
+                value: () => {
+                    // Pass the full domain from parent to modal popup so it can redirect correctly
+                    return getPayPalDomain();
+                }
             },
 
             // Callbacks

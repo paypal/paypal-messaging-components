@@ -34,6 +34,35 @@ describe('getPayPalDomain', () => {
         __ENV__ = 'stage';
         expect(getPayPalDomain()).toBe('https://www.stage.com');
     });
+    test('returns top window origin when in iframe with TE', () => {
+        __ENV__ = 'stage';
+        __MESSAGES__.__TEST_ENV__ = undefined;
+        // Simulate iframe scenario where iframe location.origin differs from parent
+        const originalTop = window.top;
+        const originalLocation = window.location;
+        Object.defineProperty(window, 'top', {
+            value: {
+                location: { origin: 'https://te-capc-disclosures.qa.paypal.com' }
+            },
+            writable: true
+        });
+        Object.defineProperty(window, 'location', {
+            value: { origin: 'https://te-capc-disclosures' },
+            writable: true
+        });
+        try {
+            expect(getPayPalDomain()).toBe('https://te-capc-disclosures.qa.paypal.com');
+        } finally {
+            Object.defineProperty(window, 'top', {
+                value: originalTop,
+                writable: true
+            });
+            Object.defineProperty(window, 'location', {
+                value: originalLocation,
+                writable: true
+            });
+        }
+    });
 });
 
 describe('getDevTouchpoint', () => {
