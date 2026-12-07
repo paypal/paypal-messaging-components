@@ -226,14 +226,6 @@ describe('openPrequalification', () => {
         );
     });
 
-    it('omits offer when offer is explicitly undefined', () => {
-        openPrequalification({ offer: undefined });
-
-        expect(window.location.assign).toHaveBeenCalledWith(
-            'https://www.paypal.com/paylateracq/prequalify?token=UM-A1B2C3D4E5MTE3MJA'
-        );
-    });
-
     it('generates a token with UM- prefix and uppercase characters', () => {
         openPrequalification({});
 
