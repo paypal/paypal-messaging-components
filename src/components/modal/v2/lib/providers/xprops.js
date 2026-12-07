@@ -14,19 +14,13 @@ const XPropsContext = createContext({});
 export const XPropsProvider = ({ children }) => {
     const [xProps, setXProps] = useState(window.xprops);
 
-    useEffect(() => {
-        // Set testDomain in a global so getPayPalDomain() can access it even from popup buttons
-        if (window.xprops && window.xprops.testDomain) {
-            window.__MODAL_TEST_DOMAIN__ = window.xprops.testDomain;
-        }
-
-        return xProps.onProps(newProps => {
-            if (newProps && newProps.testDomain) {
-                window.__MODAL_TEST_DOMAIN__ = newProps.testDomain;
-            }
-            setXProps({ ...newProps });
-        });
-    }, []);
+    useEffect(
+        () =>
+            xProps.onProps(newProps => {
+                setXProps({ ...newProps });
+            }),
+        []
+    );
 
     return <XPropsContext.Provider value={xProps}>{children}</XPropsContext.Provider>;
 };
