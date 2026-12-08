@@ -96,7 +96,7 @@ export const LongTerm = ({
         offerTerms,
         spendingPower
     },
-    productMeta: { useV4Design, useV5Design, showPromoContent, prequalExperience, product },
+    productMeta: { useV4Design, useV5Design, showPromoContent, prequalExperience },
     openProductList,
     useNewCheckoutDesign,
     use5Dot1Design,
@@ -220,7 +220,7 @@ export const LongTerm = ({
                             seeTermsLink={offerTerms.seeTermsLink}
                         />
                     )}
-                    {showSpendingPowerCard && <SpendingPowerCard content={spendingPower} offer={product} />}
+                    {showSpendingPowerCard && <SpendingPowerCard content={spendingPower} />}
                     <div className={`content__col ${expandedState ? '' : 'collapsed'}`}>
                         <div className="branded-image">
                             {/* TODO: include Icon component when desktop images are final */}

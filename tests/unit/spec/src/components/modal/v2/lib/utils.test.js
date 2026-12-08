@@ -208,14 +208,13 @@ describe('setupTabTrap', () => {
 });
 
 describe('openPrequalification', () => {
-    it('redirects with token, offer, and resolved payer_id params', () => {
+    it('redirects with token and resolved payer_id params', () => {
         openPrequalification({
-            offer: 'PAY_LATER_SHORT_TERM',
             payerId: '2JML46ZWTSK9E'
         });
 
         expect(window.location.assign).toHaveBeenCalledWith(
-            'https://www.paypal.com/paylateracq/prequalify?token=UM-A1B2C3D4E5MTE3MJA&offer=PAY_LATER_SHORT_TERM&payer_id=2JML46ZWTSK9E'
+            'https://www.paypal.com/paylateracq/prequalify?token=UM-A1B2C3D4E5MTE3MJA&payer_id=2JML46ZWTSK9E'
         );
     });
 
@@ -227,16 +226,8 @@ describe('openPrequalification', () => {
         );
     });
 
-    it('omits offer when offer is explicitly undefined', () => {
-        openPrequalification({ offer: undefined });
-
-        expect(window.location.assign).toHaveBeenCalledWith(
-            'https://www.paypal.com/paylateracq/prequalify?token=UM-A1B2C3D4E5MTE3MJA'
-        );
-    });
-
     it('generates a token with UM- prefix and uppercase characters', () => {
-        openPrequalification({ offer: 'PAY_LATER_SHORT_TERM' });
+        openPrequalification({});
 
         const url = window.location.assign.mock.calls[0][0];
         const token = new URL(url).searchParams.get('token');
@@ -251,11 +242,11 @@ describe('openPrequalification', () => {
             return `uid_${callCount}abcdef01_mte3mja`;
         });
 
-        openPrequalification({ offer: 'PAY_LATER_SHORT_TERM' });
+        openPrequalification({});
         const url1 = window.location.assign.mock.calls[0][0];
         const token1 = new URL(url1).searchParams.get('token');
 
-        openPrequalification({ offer: 'PAY_LATER_SHORT_TERM' });
+        openPrequalification({});
         const url2 = window.location.assign.mock.calls[1][0];
         const token2 = new URL(url2).searchParams.get('token');
 
