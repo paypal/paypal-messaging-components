@@ -196,6 +196,26 @@ describe('Calculator currency suffix backspace', () => {
         expect(input.selectionEnd).toBe(expectedIndex);
     });
 
+    // These countries have no currency suffix, so the cursor at the end is already at the end of the amount
+    test.each([
+        ['US', '$30', 3],
+        ['US', '$1,200.5', 8],
+        ['DE', '1.200,5', 7],
+        ['AT', '1 200,5', 7],
+        ['IT', '1200,5', 6],
+        ['ES', '1.234.567', 9]
+    ])('leaves the cursor at the end of the amount on Backspace for %s (%s)', (country, value, expectedIndex) => {
+        mockUseCalculator.mockReturnValue({ ...defaultCalculatorState, value });
+        renderCalculator();
+
+        const input = screen.getByRole('textbox');
+        input.setSelectionRange(value.length, value.length);
+        fireEvent.keyDown(input, { key: 'Backspace' });
+
+        expect(input.selectionStart).toBe(expectedIndex);
+        expect(input.selectionEnd).toBe(expectedIndex);
+    });
+
     test('does not move the cursor when it is already inside the amount or a range is selected', () => {
         mockUseCalculator.mockReturnValue({ ...defaultCalculatorState, value: '$30 CAD' });
         renderCalculator();
