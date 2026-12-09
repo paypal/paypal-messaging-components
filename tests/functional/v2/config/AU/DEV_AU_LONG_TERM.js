@@ -12,7 +12,7 @@ export const DEV_AU_LONG_TERM = {
             modalContent: {
                 offerHeadline: null,
                 offerFieldValues: null,
-                belowMinAmountErr: 'Enter an amount between $500 AUD - $15,000 AUD.',
+                belowMinAmountErr: 'Enter an amount between $500 - $15,000.',
                 aprDisclaimer: 'Comparison rate: 12.99% p.a.*'
             }
         },
@@ -34,7 +34,7 @@ export const DEV_AU_LONG_TERM = {
             modalContent: {
                 offerHeadline: null,
                 offerFieldValues: null,
-                aboveMaxAmountErr: 'Enter an amount between $500 AUD - $15,000 AUD.',
+                aboveMaxAmountErr: 'Enter an amount between $500 - $15,000.',
                 aprDisclaimer: 'Comparison rate: 12.99% p.a.*'
             }
         }

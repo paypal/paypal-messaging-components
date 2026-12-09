@@ -39,20 +39,19 @@
         "disclosure": [
             "PayPal Pay Monthly is provided by PayPal Credit Pty Limited (ABN 66 600 629 258; Australian Credit Licence 568848) to Australian residents aged 18 years or over, subject to eligibility criteria, credit application and suitability assessment. Pay Monthly is a fixed-term monthly instalment product available on eligible transactions between AU{formattedMinAmount} and AU{formattedMaxAmount}, repayable over 12, 18 or 24 instalments at a fixed annual percentage rate. Application and use may impact your credit score. Before applying, please read and consider the",
             [
-                "Target Market Determination",
-                "https://www.paypal.com/au/legalhub/paypal/home?locale.x=en_AU",
+                "Target Market Determination,",
+                "https://www.paypalobjects.com/marketing/ua/OA/pp-pay-monthly/en-AU-072926.pdf",
                 "Target Market Determination, opens new tab"
             ],
-            ",",
             [
                 "PayPal Credit Guide",
-                "https://www.paypal.com/au/legalhub/paypal/home?locale.x=en_AU",
+                "https://www.paypalobjects.com/marketing/ua/pdf/AU/en/credit-guide-052125.pdf",
                 "PayPal Credit Guide, opens new tab"
             ],
             "and the",
             [
                 "PayPal Pay Monthly Agreement",
-                "https://www.paypal.com/au/legalhub/paypal/home?locale.x=en_AU",
+                "https://www.paypal.com/au/legalhub/paypal/pay-monthly-full?locale.x=en_AU",
                 "PayPal Pay Monthly Agreement, opens new tab"
             ],
             "for full terms and conditions. PayPal may disclose your personal information to a credit reporting body. For more information on how PayPal handles your personal information and credit reporting practices, see our",
@@ -63,11 +62,10 @@
             ],
             "and",
             [
-                "Statement of Notifiable Matters",
+                "Statement of Notifiable Matters.",
                 "https://www.paypal.com/au/legalhub/paypal/credit-reporting?locale.x=en_AU",
                 "Statement of Notifiable Matters, opens new tab"
-            ],
-            "."
+            ]
         ],
         "linkToProductList": "See other ways to pay later"
     }

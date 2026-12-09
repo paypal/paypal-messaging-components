@@ -10,6 +10,7 @@
         "formattedMinAmount": "{formattedMinAmount}",
         "formattedMaxAmount": "{formattedMaxAmount}",
         "apr": "{apr}",
+        "formattedAPR": "{formattedAPR}",
         "total_payments": "{total_payments}",
         "formattedTotalCost": "{formattedTotalCost}",
         "formattedTotalInterest": "{formattedTotalInterest}",
@@ -30,23 +31,23 @@
     },
     "content": {
         "calculator": {
-            "belowThreshold": "Enter an amount between {formattedMinAmount} AUD - {formattedMaxAmount} AUD.",
-            "aboveThreshold": "Enter an amount between {formattedMinAmount} AUD - {formattedMaxAmount} AUD."
+            "belowThreshold": "Enter an amount between {formattedMinAmount} - {formattedMaxAmount}.",
+            "aboveThreshold": "Enter an amount between {formattedMinAmount} - {formattedMaxAmount}."
         },
         "disclaimer": {
-            "nonZeroAPR": "Comparison rate: 12.99% p.a.*",
-            "zeroAPR": "pending - disclosure to be confirmed*",
-            "mixedAPR": "pending - disclosure to be confirmed*"
+            "nonZeroAPR": "Comparison rate: {formattedAPR}% p.a.*",
+            "zeroAPR": "",
+            "mixedAPR": "Comparison rate: {formattedAPR}% p.a.*"
         },
         "disclaimerFootnote": {
             "nonZeroAPR": "*Comparison rate based on a loan of $2,500 over 2 years. WARNING: This comparison rate is true only for the examples given and may not include all fees and charges. Different terms, fees or other loan amounts might result in a different comparison rate.",
-            "zeroAPR": "*pending - footnote to be confirmed",
-            "mixedAPR": "*pending - footnote to be confirmed"
+            "zeroAPR": "",
+            "mixedAPR": "*Comparison rate based on a loan of $2,500 over 2 years. WARNING: This comparison rate is true only for the examples given and may not include all fees and charges. Different terms, fees or other loan amounts might result in a different comparison rate."
         },
         "termsLabel": {
             "offerHeader": "{formattedPeriodicPayment}/<span aria-hidden='true'>mo.</span><span class='sr-only'>month.</span> for {total_payments} instalments",
             "zeroApr": "APR",
-            "nonZeroApr": "Fixed APR",
+            "nonZeroApr": "<span aria-hidden='true'>APR*</span><span class='sr-only'>APR, see star for more details below.</span>",
             "totalInterest": "Interest",
             "total": "Total"
         }
