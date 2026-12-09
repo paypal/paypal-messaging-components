@@ -10,12 +10,14 @@ const SORT_DIRECTION = {
     DESCENDING: -1
 };
 
-// US, ES, IT, and CA display offers ascending (6, 12, 24 months); AT, DE, and FR display descending.
+// US, ES, IT, CA, and AU display offers ascending (e.g. 6, 12, 24 months); AT, DE, and FR display descending.
+// Countries not listed render offers in the order the offers response returns them.
 const OFFER_SORT_DIRECTION_BY_COUNTRY = {
     US: SORT_DIRECTION.ASCENDING,
     ES: SORT_DIRECTION.ASCENDING,
     IT: SORT_DIRECTION.ASCENDING,
     CA: SORT_DIRECTION.ASCENDING,
+    AU: SORT_DIRECTION.ASCENDING,
     AT: SORT_DIRECTION.DESCENDING,
     DE: SORT_DIRECTION.DESCENDING,
     FR: SORT_DIRECTION.DESCENDING

@@ -67,7 +67,10 @@ export const getAPRDetails = ({ offers, genericDisclaimer, disclaimer: { zeroAPR
                 acc[meta.total_payments] = {
                     aprDisclaimer: disclaimer?.mixedAPR ?? mixedAPR,
                     disclaimerFootnote: disclaimerFootnote?.mixedAPR,
-                    aprType: 'mixedAPR'
+                    aprType: 'mixedAPR',
+                    // Lets the calculator show the disclaimer of an interest-bearing offer in the mixed case,
+                    // so per-offer variables (e.g. APR) don't resolve to a 0% offer's values.
+                    isZeroAPR: meta?.apr?.replace?.('.00', '') === '0'
                 };
             }
 

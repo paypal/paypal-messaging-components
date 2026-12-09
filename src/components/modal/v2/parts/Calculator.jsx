@@ -14,6 +14,17 @@ import {
 import TermsTable from './TermsTable';
 import Icon from './Icon';
 
+/**
+ * Picks the disclaimer shown under the offers. Defaults to the first entry; in the mixed 0%/interest case it
+ * prefers an interest-bearing offer so per-offer variables (e.g. comparison rate APR) aren't taken from a 0% offer.
+ */
+export const getDisplayedAPRDisclaimer = (aprDisclaimer = {}) => {
+    const entries = Object.values(aprDisclaimer);
+    const mixedNonZero = entries.find(entry => entry?.aprType === 'mixedAPR' && entry?.isZeroAPR === false);
+
+    return (mixedNonZero ?? entries[0])?.aprDisclaimer;
+};
+
 const getError = ({ offers, error = '' }, isLoading, calculator, amount, country = 'US') => {
     const {
         minAmount,
@@ -262,7 +273,7 @@ const Calculator = ({
                         !(hasInitialAmount || hasUsedInputField) || error ? 'no-amount' : ''
                     } ${useV5Design === 'true' ? 'v5Design' : ''} ${useDarkMode ? 'darkMode' : ''}`}
                 >
-                    {Object.values(aprDisclaimer)[0].aprDisclaimer}
+                    {getDisplayedAPRDisclaimer(aprDisclaimer)}
                 </div>
             )}
             {(country === 'ES' || country === 'IT') && (
