@@ -1,14 +1,7 @@
 /** @jsx h */
 import { h, Fragment } from 'preact';
 import { useState } from 'preact/hooks';
-import {
-    useXProps,
-    useServerData,
-    getComputedVariables,
-    usePrequalification,
-    getEuroStyleClass,
-    currencyFormat
-} from '../../../lib';
+import { useXProps, useServerData, getComputedVariables, getEuroStyleClass, currencyFormat } from '../../../lib';
 import Calculator from '../../Calculator';
 import ProductListLink from '../../ProductListLink';
 import Instructions from '../../Instructions';
