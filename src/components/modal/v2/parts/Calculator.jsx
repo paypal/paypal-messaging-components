@@ -8,6 +8,7 @@ import {
     useXProps,
     delocalize,
     getDisplayValue,
+    getAmountEndIndex,
     getComputedVariables,
     currencyFormat
 } from '../lib';
@@ -143,6 +144,18 @@ const Calculator = ({
         const selectedAll = (evt.ctrlKey && evt.key === 'a') || (evt.metaKey && evt.key === 'a');
         if (selectedAll) {
             evt.target.select();
+        }
+
+        /**
+         * Currency suffixes (e.g. " CAD") are re-added on every input, so a Backspace with the cursor
+         * inside the suffix would be a no-op. Move the cursor to the end of the amount so it deletes a digit.
+         */
+        if (evt.key === 'Backspace') {
+            const { selectionStart, selectionEnd, value: inputValue } = evt.target;
+            const amountEnd = getAmountEndIndex(inputValue);
+            if (selectionStart === selectionEnd && selectionStart > amountEnd) {
+                evt.target.setSelectionRange(amountEnd, amountEnd);
+            }
         }
 
         // Blur the input on enter to close on-screen keyboards
