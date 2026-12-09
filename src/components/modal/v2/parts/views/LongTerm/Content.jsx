@@ -1,7 +1,14 @@
 /** @jsx h */
 import { h, Fragment } from 'preact';
 import { useState } from 'preact/hooks';
-import { useXProps, useServerData, getComputedVariables, usePrequalification, getEuroStyleClass } from '../../../lib';
+import {
+    useXProps,
+    useServerData,
+    getComputedVariables,
+    usePrequalification,
+    getEuroStyleClass,
+    currencyFormat
+} from '../../../lib';
 import Calculator from '../../Calculator';
 import ProductListLink from '../../ProductListLink';
 import Instructions from '../../Instructions';
@@ -204,7 +211,13 @@ export const LongTerm = ({
             text = Array.isArray(aprText) ? aprText : (aprText ?? '').replace(/\D00\s?(EUR|€)/g, ' €');
         }
 
-        return <InlineLinks text={text} useNewCheckoutDesign={useNewCheckoutDesign} />;
+        // AU: drop .00 cents from the disclosure range, matching the AU Pi4 modal (ShortTerm uses currencyFormat)
+        return (
+            <InlineLinks
+                text={country === 'AU' ? currencyFormat(text) : text}
+                useNewCheckoutDesign={useNewCheckoutDesign}
+            />
+        );
     };
 
     return (
