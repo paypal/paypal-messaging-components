@@ -68,8 +68,7 @@ export const getAPRDetails = ({ offers, genericDisclaimer, disclaimer: { zeroAPR
                     aprDisclaimer: disclaimer?.mixedAPR ?? mixedAPR,
                     disclaimerFootnote: disclaimerFootnote?.mixedAPR,
                     aprType: 'mixedAPR',
-                    // Lets the calculator show the disclaimer of an interest-bearing offer in the mixed case,
-                    // so per-offer variables (e.g. APR) don't resolve to a 0% offer's values.
+                    // Read by getDisplayedAPRDisclaimer (Calculator) for the mixed APR case
                     isZeroAPR: meta?.apr?.replace?.('.00', '') === '0'
                 };
             }
@@ -255,6 +254,7 @@ export const LongTerm = ({
             {creditWarning && (
                 <div className={`content__row credit-warning ${useDarkMode ? 'darkMode' : ''}`}>{creditWarning}</div>
             )}
+            {/* AU only: comparison-rate WARNING footnote, shown below the instructions (paired with the "*" in the disclaimer) */}
             {country === 'AU' && Object.values(offerAPRDisclaimers)[0]?.disclaimerFootnote && (
                 <div
                     className={`content__row disclaimer-footnote ${expandedState ? '' : 'collapsed'} ${

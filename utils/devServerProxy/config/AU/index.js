@@ -1,3 +1,5 @@
+// AU multi and long-term accounts point messageThresholds at Pi4 templates: getDevAccountDetails reads a
+// message template for every account, so it can't be omitted. These will be swapped to AU PM templates when AU PM messages merge.
 export default {
     DEV_AU_MULTI: {
         country: 'AU',
@@ -16,8 +18,6 @@ export default {
                 product: 'PAY_LATER_LONG_TERM'
             }
         ],
-        // getDevAccountDetails reads a message template for every account, so this
-        // can't be omitted. Points at Pi4 until AU PM message fixtures land.
         messageThresholds: [
             {
                 amount: 0,
@@ -70,8 +70,6 @@ export default {
                 product: 'PAY_LATER_LONG_TERM'
             }
         ],
-        // getDevAccountDetails reads a message template for every account, so this
-        // can't be omitted. Points at Pi4 until AU PM message fixtures land.
         messageThresholds: [
             {
                 amount: 0,
@@ -116,8 +114,6 @@ export default {
                 product: 'PAY_LATER_LONG_TERM'
             }
         ],
-        // getDevAccountDetails reads a message template for every account, so this
-        // can't be omitted. Points at Pi4 until AU PM message fixtures land.
         messageThresholds: [
             {
                 amount: 0,
@@ -162,8 +158,6 @@ export default {
                 product: 'PAY_LATER_LONG_TERM'
             }
         ],
-        // getDevAccountDetails reads a message template for every account, so this
-        // can't be omitted. Points at Pi4 until AU PM message fixtures land.
         messageThresholds: [
             {
                 amount: 0,
