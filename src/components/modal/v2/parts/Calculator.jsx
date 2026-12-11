@@ -14,6 +14,17 @@ import {
 import TermsTable from './TermsTable';
 import Icon from './Icon';
 
+/**
+ * Picks the disclaimer shown under the offers. Defaults to the first entry; in the mixed 0%/interest case it
+ * prefers an interest-bearing offer so per-offer variables (e.g. comparison rate APR) aren't taken from a 0% offer.
+ */
+export const getDisplayedAPRDisclaimer = (aprDisclaimer = {}) => {
+    const entries = Object.values(aprDisclaimer);
+    const mixedNonZero = entries.find(entry => entry?.aprType === 'mixedAPR' && entry?.isZeroAPR === false);
+
+    return (mixedNonZero ?? entries[0])?.aprDisclaimer;
+};
+
 const getError = ({ offers, error = '' }, isLoading, calculator, amount, country = 'US') => {
     const {
         minAmount,
@@ -44,7 +55,8 @@ const getError = ({ offers, error = '' }, isLoading, calculator, amount, country
         DE: /(,[0-9]*?)00/g,
         ES: /(,[0-9]*?)00/g,
         IT: /(,[0-9]*?)00/g,
-        US: /(\.[0-9]*?)00/g
+        US: /(\.[0-9]*?)00/g,
+        AU: /(\.[0-9]*?)00/g
     };
     // If amount is undefined (none is passed in), return the belowThreshold error.
     if (typeof amount === 'undefined') {
@@ -255,13 +267,13 @@ const Calculator = ({
                     />
                 </div>
             ) : null}
-            {(country === 'US' || country === 'CA') && (
+            {(country === 'US' || country === 'CA' || country === 'AU') && (
                 <div
                     className={`finance-terms__disclaimer ${
                         !(hasInitialAmount || hasUsedInputField) || error ? 'no-amount' : ''
                     } ${useV5Design === 'true' ? 'v5Design' : ''} ${useDarkMode ? 'darkMode' : ''}`}
                 >
-                    {Object.values(aprDisclaimer)[0].aprDisclaimer}
+                    {getDisplayedAPRDisclaimer(aprDisclaimer)}
                 </div>
             )}
             {(country === 'ES' || country === 'IT') && (
