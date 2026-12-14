@@ -72,3 +72,9 @@ export const getDisplayValue = (value, country, language) => {
               language
           );
 };
+
+/**
+ * Returns the index just after the last digit or decimal separator in a displayed amount.
+ * Anything after this index is a currency suffix (e.g. " CAD" or " $ CA") that the user cannot edit.
+ */
+export const getAmountEndIndex = (value = '') => value.search(/[\d.,](?=[^\d.,]*$)/) + 1;
