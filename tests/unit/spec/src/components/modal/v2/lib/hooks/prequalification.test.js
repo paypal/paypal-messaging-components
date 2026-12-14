@@ -12,21 +12,19 @@ describe('modal/v2/lib/hooks/prequalification', () => {
 
     test('calls onClick and opens prequalification', () => {
         const onClick = jest.fn();
-        const handler = usePrequalification('Check Spending Power', onClick, {
-            offer: 'PAY_LATER_SHORT_TERM'
-        });
+        const handler = usePrequalification('Check Spending Power', onClick, {});
 
         handler();
 
         expect(onClick).toHaveBeenCalledWith({ linkName: 'Check Spending Power' });
-        expect(openPrequalification).toHaveBeenCalledWith({ offer: 'PAY_LATER_SHORT_TERM' });
+        expect(openPrequalification).toHaveBeenCalledWith({});
     });
 
     test('handles missing onClick callback', () => {
-        const handler = usePrequalification('Check Spending Power', undefined, { offer: 'PAY_LATER_SHORT_TERM' });
+        const handler = usePrequalification('Check Spending Power', undefined, {});
 
         handler();
 
-        expect(openPrequalification).toHaveBeenCalledWith({ offer: 'PAY_LATER_SHORT_TERM' });
+        expect(openPrequalification).toHaveBeenCalledWith({});
     });
 });

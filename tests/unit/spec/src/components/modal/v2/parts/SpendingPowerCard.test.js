@@ -43,7 +43,6 @@ describe('<SpendingPowerCard />', () => {
 
         expect(mockOnClick).toHaveBeenCalledWith({ linkName: 'Check Spending Power' });
         expect(openPrequalification).toHaveBeenCalledWith({
-            offer: 'PAY_LATER_SHORT_TERM',
             amount: 600,
             payerId: 'ABC123'
         });

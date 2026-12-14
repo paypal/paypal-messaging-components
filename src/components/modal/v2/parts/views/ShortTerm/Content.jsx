@@ -41,8 +41,7 @@ export const ShortTerm = ({
         preapproved,
         showPreapprovedBadge,
         showPromoContent,
-        prequalExperience,
-        product
+        prequalExperience
     },
     openProductList,
     useNewCheckoutDesign,
@@ -183,7 +182,7 @@ export const ShortTerm = ({
                                 useNewCheckoutDesign={useNewCheckoutDesign}
                             />
                         )}
-                        {showSpendingPowerCard && <SpendingPowerCard content={spendingPower} offer={product} />}
+                        {showSpendingPowerCard && <SpendingPowerCard content={spendingPower} />}
                         <Instructions
                             instructions={instructions}
                             cta={cta}

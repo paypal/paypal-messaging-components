@@ -8,10 +8,10 @@ import Icon from './Icon';
  * Inline "What's your spending power?" card used in the prequal experience.
  * Clicking the button redirects the modal to the prequalification route.
  */
-const SpendingPowerCard = ({ content: { headline, subtext, buttonText } = {}, offer }) => {
+const SpendingPowerCard = ({ content: { headline, subtext, buttonText } = {} }) => {
     const { amount, onClick } = useXProps();
     const { payerId } = useServerData();
-    const handlePrequalification = usePrequalification('Check Spending Power', onClick, { offer, amount, payerId });
+    const handlePrequalification = usePrequalification('Check Spending Power', onClick, { amount, payerId });
 
     return (
         <div className="content__row spending-power-card">
