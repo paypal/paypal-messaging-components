@@ -1,7 +1,7 @@
 /** @jsx h */
 import { h, Fragment } from 'preact';
 import { useState } from 'preact/hooks';
-import { useXProps, useServerData, getComputedVariables, getEuroStyleClass } from '../../../lib';
+import { useXProps, useServerData, getComputedVariables, getEuroStyleClass, currencyFormat } from '../../../lib';
 import Calculator from '../../Calculator';
 import ProductListLink from '../../ProductListLink';
 import Instructions from '../../Instructions';
@@ -50,22 +50,27 @@ export const getAPRDetails = ({ offers, genericDisclaimer, disclaimer: { zeroAPR
     // Keyed by each offer's own term (total_payments) so the disclaimer stays paired with its offer
     // regardless of what order `offers` is rendered/sorted in downstream.
     return qualifyingOffers.reduce(
-        (acc, { meta, content: { disclaimer } }) => {
+        (acc, { meta, content: { disclaimer, disclaimerFootnote } = {} }) => {
             if (qualifyingOffers.length === totalNonZero) {
                 acc[meta.total_payments] = {
                     aprDisclaimer: disclaimer?.nonZeroAPR ?? nonZeroAPR,
+                    disclaimerFootnote: disclaimerFootnote?.nonZeroAPR,
                     aprType: 'nonZeroAPR'
                 };
             } else if (qualifyingOffers.length === totalZero) {
                 acc[meta.total_payments] = {
                     aprDisclaimer: disclaimer?.zeroAPR ?? zeroAPR,
+                    disclaimerFootnote: disclaimerFootnote?.zeroAPR,
                     aprType: 'zeroAPR'
                 };
             } else if (disclaimer?.mixedAPR) {
                 // if mixedAPR disclaimer content exists, use it as the global disclaimer for all offers
                 acc[meta.total_payments] = {
                     aprDisclaimer: disclaimer?.mixedAPR ?? mixedAPR,
-                    aprType: 'mixedAPR'
+                    disclaimerFootnote: disclaimerFootnote?.mixedAPR,
+                    aprType: 'mixedAPR',
+                    // Read by getDisplayedAPRDisclaimer (Calculator) for the mixed APR case
+                    isZeroAPR: meta?.apr?.replace?.('.00', '') === '0'
                 };
             } else {
                 // if mixedAPR disclaimer content does not exist, use each offer's individual APR type
@@ -188,7 +193,13 @@ export const LongTerm = ({
             text = Array.isArray(aprText) ? aprText : (aprText ?? '').replace(/\D00\s?(EUR|€)/g, ' €');
         }
 
-        return <InlineLinks text={text} useNewCheckoutDesign={useNewCheckoutDesign} />;
+        // AU: drop .00 cents from the disclosure range, matching the AU Pi4 modal (ShortTerm uses currencyFormat)
+        return (
+            <InlineLinks
+                text={country === 'AU' ? currencyFormat(text) : text}
+                useNewCheckoutDesign={useNewCheckoutDesign}
+            />
+        );
     };
 
     return (
@@ -238,6 +249,16 @@ export const LongTerm = ({
             </div>
             {creditWarning && (
                 <div className={`content__row credit-warning ${useDarkMode ? 'darkMode' : ''}`}>{creditWarning}</div>
+            )}
+            {/* AU only: comparison-rate WARNING footnote, shown below the instructions (paired with the "*" in the disclaimer) */}
+            {country === 'AU' && Object.values(offerAPRDisclaimers)[0]?.disclaimerFootnote && (
+                <div
+                    className={`content__row disclaimer-footnote ${expandedState ? '' : 'collapsed'} ${
+                        useNewCheckoutDesign === 'true' ? 'checkout' : ''
+                    } ${useV5Design === 'true' ? 'v5Design' : ''}`}
+                >
+                    {Object.values(offerAPRDisclaimers)[0].disclaimerFootnote}
+                </div>
             )}
             <div
                 className={`content__row disclosure ${expandedState ? '' : 'collapsed'} ${

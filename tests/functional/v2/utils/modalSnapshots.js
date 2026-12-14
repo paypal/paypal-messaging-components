@@ -220,11 +220,23 @@ export const modalSnapshot = async (testNameParts, contentWindow) => {
             };
         }, contentWrapper);
 
+        // Wait for zoid to remove the prerender (spinner) iframe
+        await parentPage
+            .waitForFunction(
+                () => document.querySelectorAll('[id^="zoid-paypal-credit-modal"] > div > iframe').length <= 1,
+                { polling: 50, timeout: 5000 }
+            )
+            .catch(() => {});
+
         // Clear Zoid backdrop and snap iframe to full opacity
         await parentPage.evaluate(() => {
             document.querySelectorAll('[id^="zoid-paypal-credit-modal"]').forEach(container => {
                 const backdropDiv = container.querySelector(':scope > div');
                 const iframe = container.querySelector(':scope > div > iframe');
+                // Hide the prerender iframe if it's still present
+                container
+                    .querySelectorAll(':scope > div > iframe:not(:first-of-type)')
+                    .forEach(el => el.style.setProperty('display', 'none'));
                 if (backdropDiv) {
                     backdropDiv.style.transition = 'none';
                     backdropDiv.style.background = 'transparent';
