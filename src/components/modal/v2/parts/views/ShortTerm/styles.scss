@@ -3,59 +3,6 @@
 @use '../../../styles/globals/variables';
 
 .content__body {
-    .donuts {
-        display: flex;
-        align-items: center;
-        width: 100%;
-
-        @include mixins.desktop {
-            min-height: 5em;
-            top: 0;
-            margin-bottom: 0px;
-        }
-
-        &__container {
-            display: flex;
-            align-items: center;
-            justify-content: space-evenly;
-            width: 100%;
-            max-width: 360px;
-            margin: 0 auto;
-            padding: 0 20px 15px 20px;
-
-            @include mixins.desktop {
-                transform: translate(0px, 1rem);
-                position: relative;
-                top: 30px;
-            }
-
-            @include mixins.tablet {
-                max-width: 400px;
-            }
-
-            @include mixins.mobile {
-                padding: 0 0 15px;
-                justify-content: space-between;
-            }
-
-            @include mixins.smallMobile {
-                padding: 0px;
-            }
-
-            .checkout & {
-                padding: 0px;
-                justify-content: space-between;
-            }
-
-            .v5Design & {
-                @include mixins.tablet {
-                    margin-top: 20px;
-                    margin-bottom: 20px;
-                }
-            }
-        }
-    }
-
     .dashed-line-0 {
         border-bottom: 1px dashed colors.$dark-gray;
         width: 100%;

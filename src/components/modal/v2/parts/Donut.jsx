@@ -15,6 +15,7 @@ const Donut = ({
     numOfPayments = 4,
     timeStamp,
     periodicPayment,
+    paymentLabel,
     qualifying,
     useV4Design,
     useV5Design,
@@ -80,7 +81,7 @@ const Donut = ({
             </span>
             {/* eslint-disable-next-line jsx-a11y/aria-role */}
             <span aria-labelledby={`donut__payment__${currentNum} donut__timestamp__${currentNum}`} role="text">
-                {isQualifying && periodicPayment !== '-' && (
+                {(paymentLabel || (isQualifying && periodicPayment !== '-')) && (
                     <span
                         className={`${isV4OrV5Design ? 'donut__payment_v5' : 'donut__payment'} ${
                             use5Dot1Design ? 'donut__payment_v5Dot1' : ''
@@ -88,7 +89,7 @@ const Donut = ({
                         id={`donut__payment__${currentNum}`}
                         aria-hidden="true"
                     >
-                        {periodicPayment}
+                        {paymentLabel || periodicPayment}
                     </span>
                 )}
                 <span

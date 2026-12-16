@@ -187,6 +187,59 @@ modalTest.describe('Long Term Modals', () => {
 });
 
 modalTest.describe('Short Term Modals', () => {
+    modalTest(
+        'CYSP payment schedule colors and alignment without an amount',
+        async ({ navigatePage, loadModal, page }) => {
+            await navigatePage({ account: 'DEV_US_MULTI_CYSP' });
+            await page.waitForLoadState('load');
+            const modalIframeElement = await loadModal();
+            const modalIframe = await modalIframeElement.contentFrame();
+            await expect(modalIframe.locator('#close-btn')).toBeFocused();
+            const toggle = modalIframe.getByRole('button', { name: 'Pay in 4' });
+            await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+            await toggle.click();
+            await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+            const schedule = modalIframe.locator('.cysp__schedule');
+            await expect(schedule.getByText('Due today')).toHaveCSS('color', 'rgb(0, 20, 53)');
+            const markers = await schedule.locator('.donut__single_payment').evaluateAll(elements =>
+                elements.map(element => {
+                    const marker = element.querySelector('.donut__percent');
+                    const timestamp = element.querySelector('[class*="donut__timestamp"]');
+                    const payment = element.querySelector('[class*="donut__payment_v5"]');
+                    const connector = getComputedStyle(element.querySelector('.svg'), '::after');
+                    return {
+                        fill: getComputedStyle(marker).fill,
+                        stroke: getComputedStyle(marker).stroke,
+                        markerTop: marker.getBoundingClientRect().top,
+                        timestampTop: timestamp.getBoundingClientRect().top,
+                        paymentTop: payment.getBoundingClientRect().top,
+                        connectorColor: connector.borderTopColor,
+                        connectorStyle: connector.borderTopStyle,
+                        connectorVisibility: connector.visibility
+                    };
+                })
+            );
+
+            expect(markers).toHaveLength(4);
+            expect(markers[0].fill).toBe('rgb(0, 0, 0)');
+            expect(markers[0].stroke).toBe('rgb(0, 0, 0)');
+            markers.slice(1).forEach(marker => {
+                expect(marker.fill).toBe('none');
+                expect(marker.stroke).toBe('rgb(104, 106, 109)');
+                expect(Math.abs(marker.markerTop - markers[0].markerTop)).toBeLessThan(1);
+                expect(Math.abs(marker.timestampTop - markers[0].timestampTop)).toBeLessThan(1);
+                expect(Math.abs(marker.paymentTop - markers[0].paymentTop)).toBeLessThan(1);
+            });
+            markers.slice(0, 3).forEach(marker => {
+                expect(marker.connectorColor).toBe('rgb(84, 93, 104)');
+                expect(marker.connectorStyle).toBe('solid');
+            });
+            expect(markers[3].connectorVisibility).toBe('hidden');
+            expect(await schedule.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+        }
+    );
+
     modalTest('US Short Term Multi & ST Q', async ({ navigatePage, loadModal, modalAxeCoreScan }) => {
         await navigatePage({ account: 'DEV_US_MULTI', amount: 200, offer: 'PAY_LATER_SHORT_TERM' });
         const modalIframe = await loadModal();

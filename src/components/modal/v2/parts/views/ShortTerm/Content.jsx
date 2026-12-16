@@ -1,10 +1,8 @@
-/* eslint-disable eslint-comments/disable-enable-pair */
-/* eslint-disable react/no-array-index-key */
 /** @jsx h */
 import { h, Fragment } from 'preact';
 import Instructions from '../../Instructions';
 import PreapprovalDisclaimer from '../../PreapprovalDisclaimer';
-import Donut from '../../Donut';
+import PaymentSchedule from '../../PaymentSchedule';
 import ProductListLink from '../../ProductListLink';
 import InlineLinks from '../../InlineLinks';
 import Button from '../../Button';
@@ -132,12 +130,6 @@ export const ShortTerm = ({
         );
     };
 
-    const hasInstallments = Object.keys(estimatedInstallments?.items ?? {}).length;
-    const elements = hasInstallments ? estimatedInstallments?.items : donutTimestamps ?? [];
-
-    // regex replaces EUR with the euro symbol €
-    const localeFormattedPayment = periodicPayment.replace(/(\s?EUR)/g, ' €');
-
     return (
         <Fragment>
             <style>{styles._getCss()}</style>
@@ -148,32 +140,17 @@ export const ShortTerm = ({
                     } ${countryClassName}`}
                 >
                     <div className="content__col">
-                        {elements.length > 0 && (
-                            <div className={`content__row donuts ${useNewCheckoutDesign === 'true' ? 'checkout' : ''}`}>
-                                <div className="donuts__container">
-                                    {elements.map((installment, index) => (
-                                        <Donut
-                                            key={index}
-                                            useV4Design={useV4Design}
-                                            useV5Design={useV5Design}
-                                            use5Dot1Design={use5Dot1Design}
-                                            useNewCheckoutDesign={useNewCheckoutDesign}
-                                            useDarkMode={useDarkMode}
-                                            qualifying={qualifying}
-                                            // regex replaces EUR with the euro symbol €
-                                            periodicPayment={
-                                                installment?.total_payment
-                                                    ? installment.total_payment.replace(/(\s?EUR)/g, ' €')
-                                                    : localeFormattedPayment
-                                            }
-                                            currentNum={index + 1}
-                                            timeStamp={installment?.payment_date ?? donutTimestamps?.[index]}
-                                            numOfPayments={elements.length}
-                                        />
-                                    ))}
-                                </div>
-                            </div>
-                        )}
+                        <PaymentSchedule
+                            estimatedInstallments={estimatedInstallments}
+                            donutTimestamps={donutTimestamps}
+                            periodicPayment={periodicPayment}
+                            qualifying={qualifying}
+                            useV4Design={useV4Design}
+                            useV5Design={useV5Design}
+                            use5Dot1Design={use5Dot1Design}
+                            useNewCheckoutDesign={useNewCheckoutDesign}
+                            useDarkMode={useDarkMode}
+                        />
                         {showPreapprovalContent && (
                             <PreapprovalDisclaimer
                                 preapprovalDisclaimerBody={preapprovalDisclaimerBody}

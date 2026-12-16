@@ -1,0 +1,59 @@
+{
+    "meta": {
+        "product": "CYSP",
+        "useV5Design": "true",
+        "v5.1": "true",
+        "offerCountry": "US",
+        "prequalExperience": "true"
+    },
+    "content": {
+        "headline": "<span aria-hidden='true'>Your Pay Later spending power</span><span class='sr-only'>Your Pay Later spending power</span>",
+        "disclosureHeadline": "Terms",
+        "disclosure": [
+            [
+                "Pay in 4 is available to consumers upon approval for purchases of $10 to $2,000. Pay in 4 is currently not available to residents of MO. Offer availability depends on the merchant and also may not be available for certain recurring, subscription services. When applying, a soft credit check may be needed, but will not affect your credit score. You must be 18 years old or older to apply. PayPal, Inc.: Loans to CA residents are made or arranged pursuant to a CA Financing Law License. G Installment Lender Licensee, NMLS #910457. RI Small Loan Lender Licensee.  NM Residents: ",
+                ["Find more disclosures", "https://www.paypal.com/us/digital-wallet/ways-to-pay/buy-now-pay-later"],
+                " related to Pay in 4."
+            ],
+            [
+                "Pay Monthly is subject to consumer credit approval and eligibility. Payments may change based on shipping, taxes, updates to your purchase, or missed payments. Availability depends on the merchant and may not be available for subscriptions or recurring payments. Pay Monthly is currently not available to residents of AK, AZ, CT, HI, MN, NJ, or WA. You must be 18 years old or older to apply. The lender for Pay Monthly is WebBank. PayPal, Inc. (NMLS #910457): RI Loan Broker Licensee. VT Loan Solicitation Licensee. VT residents: ",
+                ["Find more disclosures", "https://www.paypal.com/us/digital-wallet/ways-to-pay/buy-now-pay-later"],
+                " by going to PayPal’s page on Pay Later."
+            ]
+        ],
+        "productTiles": {
+            "payLater": [
+                {
+                    "header": "Pay in 4",
+                    "body": {
+                        "qualifying": "4 payments of {periodicPayment}, starting today.<br />Interest-free. No late fees.",
+                        "nonqualifying": "Available for purchases of $10 to $2,000.<br />Interest-free. No late fees."
+                    },
+                    "viewName": "PAY_LATER_SHORT_TERM"
+                },
+                {
+                    "header": "Pay Monthly",
+                    "body": {
+                        "qualifying": "As low as {periodicPayment}/mo or 0% APR up to 6mo.<br />$0 due today. No late fees.",
+                        "nonqualifying": "Available for purchases of $49 to $10,000.<br />$0 due today. No late fees."
+                    },
+                    "viewName": "PAY_LATER_LONG_TERM"
+                }
+            ]
+        },
+        "paymentSchedule": {
+            "firstTimestamp": "Due today",
+            "paymentLabels": ["1st", "2nd", "3rd", "4th"]
+        },
+        "examplePlans": {
+            "label": "Example plans for a purchase of $250.",
+            "loadingLabel": "Loading example plans",
+            "error": "Unable to load example plans. Please try again later."
+        },
+        "spendingPower": {
+            "headline": "What’s your spending power?",
+            "subtext": "Spending power is the total estimated amount you can spend with Pay Later on eligible purchases from $10–$10,000. Choose PayPal at checkout when you're ready.",
+            "buttonText": "See Your Spending Power"
+        }
+    }
+}

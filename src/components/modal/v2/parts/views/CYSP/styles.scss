@@ -1,0 +1,126 @@
+@use '../../../styles/globals/colors';
+@use '../../../styles/globals/variables';
+
+.cysp {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    color: colors.$text-main;
+
+    &__tiles {
+        background: #f5f7fa;
+        border-radius: 12px;
+    }
+
+    &__tile {
+        position: relative;
+        padding: 20px;
+        background: #f5f7fa;
+
+        &:first-child {
+            border-radius: 12px 12px 0 0;
+        }
+
+        &:last-child {
+            border-radius: 0 0 12px 12px;
+        }
+
+        &:only-child {
+            border-radius: 12px;
+        }
+
+        & + &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 20px;
+            right: 20px;
+            border-top: 1px solid colors.$v5-gray;
+        }
+    }
+
+    &__tile-heading {
+        margin: 0;
+    }
+
+    &__toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        width: 100%;
+        border: none;
+        padding: 0;
+        background: none;
+        color: inherit;
+        font-family: variables.$paypal-open;
+        font-size: 18px;
+        font-weight: bold;
+        text-align: left;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 3px solid #0070e0;
+            outline-offset: 4px;
+        }
+    }
+
+    &__message {
+        margin: 8px 0 0;
+        font-size: 16px;
+        line-height: 1.5;
+        color: colors.$v5-gray;
+    }
+
+    &__schedule {
+        margin-top: 20px;
+
+        .donuts__container {
+            position: static;
+            transform: none;
+        }
+
+        .donut__single_payment {
+            svg .donut__percent {
+                stroke: colors.$v5-gray;
+                stroke-width: 1.5px;
+                stroke-dasharray: none;
+                fill: none;
+            }
+
+            &:first-child svg .donut__percent {
+                stroke: colors.$black;
+                fill: colors.$black;
+            }
+
+            .svg::after {
+                border-top-style: solid;
+            }
+
+            &:last-child .svg::after {
+                transform: none;
+            }
+
+            span.donut__payment_v5,
+            span.donut__payment_v5Dot1 {
+                color: colors.$black;
+            }
+        }
+    }
+
+    .offer__wrapper {
+        margin-top: 20px;
+    }
+
+    &__apr-disclaimer,
+    &__terms {
+        font-size: 14px;
+        line-height: 20px;
+        color: colors.$v5-gray;
+    }
+
+    &__terms h3 {
+        font-size: 18px;
+        color: colors.$text-main;
+    }
+}
