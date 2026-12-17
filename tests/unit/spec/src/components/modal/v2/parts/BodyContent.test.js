@@ -101,23 +101,82 @@ describe('CYSP upstream experience', () => {
         expect(schedule).toHaveAttribute('hidden');
     });
 
-    test.each(['0', '15.99'])('shows %s%% APR, interest and total in compact Pay Monthly offers', apr => {
-        loadAccount('DEV_US_MULTI_RB_CYSP', 600);
+    test.each(['0', '0.00', '0.000'])(
+        'shows zero-APR copy and omits interest when all qualifying offers are %s%%',
+        apr => {
+            loadAccount('DEV_US_MULTI_RB_CYSP', 600);
+            const view = mockServerData.views.find(item => item.meta.product === 'PAY_LATER_LONG_TERM');
+            view.offers = view.offers.map(offer => ({
+                ...offer,
+                meta: { ...offer.meta, apr: offer.meta.qualifying === 'true' ? apr : '26' }
+            }));
+            mockServerData.views.find(item => item.meta.product === 'CYSP').content.spendingPower.headline =
+                'What’s your spending power?';
+            const { getByRole, queryByRole, container } = render(<BodyContent />);
+            expect(queryByRole('heading', { name: /what.s your spending power/i })).not.toBeInTheDocument();
+            const message = container.querySelectorAll('.cysp__message')[1];
+            expect(message).toHaveTextContent('As low as $25.00/mo at 0%');
+            expect(message).toHaveTextContent('$0 due today. No late fees.');
+            fireEvent.click(getByRole('button', { name: 'Pay Monthly' }));
+            const offers = getByRole('region', { name: 'Pay Monthly' }).querySelectorAll('.cysp-offer');
+            expect(offers.length).toBeGreaterThan(0);
+            offers.forEach(offer => {
+                expect(offer.querySelector('.cysp-offer__header')).toHaveTextContent(/for \d+ months/);
+                expect(offer.querySelector('.cysp-offer__details')).toHaveTextContent('APR* 0%');
+                expect(offer.querySelector('.cysp-offer__details')).not.toHaveTextContent(/interest|•/i);
+                expect(offer.querySelector('.cysp-offer__total-label')).toHaveTextContent('Total');
+                expect(offer.querySelector('.cysp-offer__total')).toHaveTextContent(/\$[\d,.]+/);
+            });
+            expect(container.querySelector('.cysp__apr-disclaimer')).toHaveTextContent(
+                view.offers[0].content.disclaimer.zeroAPR
+            );
+        }
+    );
+
+    test('retains existing tile copy and interest for mixed and invalid APRs', () => {
         const view = mockServerData.views.find(item => item.meta.product === 'PAY_LATER_LONG_TERM');
-        view.offers = view.offers.map(offer => ({ ...offer, meta: { ...offer.meta, apr } }));
-        mockServerData.views.find(item => item.meta.product === 'CYSP').content.spendingPower.headline =
-            'What’s your spending power?';
-        const { getByRole, queryByRole } = render(<BodyContent />);
-        expect(queryByRole('heading', { name: /what.s your spending power/i })).not.toBeInTheDocument();
+        view.offers[0].meta.apr = '0.00';
+        const { getByRole, container, rerender } = render(<BodyContent />);
+        const message = container.querySelectorAll('.cysp__message')[1];
+        expect(message).toHaveTextContent('As low as $38.00/mo or 0% APR up to 6mo.');
         fireEvent.click(getByRole('button', { name: 'Pay Monthly' }));
         const offers = getByRole('region', { name: 'Pay Monthly' }).querySelectorAll('.cysp-offer');
+        expect(offers[0].querySelector('.cysp-offer__details')).toHaveTextContent(/0% •.*Interest/);
+        expect(offers[1].querySelector('.cysp-offer__details')).toHaveTextContent(/26% •.*Interest/);
+
+        view.offers = view.offers.map(offer => ({ ...offer, meta: { ...offer.meta, apr: '' } }));
+        rerender(<BodyContent />);
+        expect(message).toHaveTextContent('As low as $38.00/mo or 0% APR up to 6mo.');
+    });
+
+    test('uses the bundled zero-APR copy for a single offer without a server CYSP view', () => {
+        loadLiveAccount('DEV_US_MULTI_RB_CYSP', 600);
+        const view = mockServerData.views.find(item => item.meta.product === 'PAY_LATER_LONG_TERM');
+        view.offers = [view.offers[0]];
+        const { getByRole, container } = render(<BodyContent />);
+        expect(container.querySelectorAll('.cysp__message')[1]).toHaveTextContent('As low as $100.00/mo at 0%');
+        fireEvent.click(getByRole('button', { name: 'Pay Monthly' }));
+        const offer = getByRole('region', { name: 'Pay Monthly' }).querySelector('.cysp-offer');
+        expect(offer.querySelector('.cysp-offer__details')).toHaveTextContent('APR* 0%');
+        expect(offer.querySelector('.cysp-offer__details')).not.toHaveTextContent(/interest|•/i);
+    });
+
+    test('applies zero-APR table formatting to fetched example offers', async () => {
+        loadAccount('DEV_US_LONG_TERM_CYSP');
+        const example = getAccountData('DEV_US_LONG_TERM_CYSP', 250);
+        const view = example.views.find(item => item.meta.product === 'PAY_LATER_LONG_TERM');
+        view.offers = view.offers.map(offer => ({ ...offer, meta: { ...offer.meta, apr: '0.00' } }));
+        getContent.mockResolvedValue(example);
+        const { getByRole, getByText } = render(<BodyContent />);
+        await act(async () => fireEvent.click(getByRole('button', { name: 'Pay Monthly' })));
+        expect(getByText('Example plans for a purchase of $250.')).toBeInTheDocument();
+        const region = getByRole('region', { name: 'Pay Monthly' });
+        await within(region).findAllByRole('heading');
+        const offers = region.querySelectorAll('.cysp-offer');
         expect(offers.length).toBeGreaterThan(0);
         offers.forEach(offer => {
-            expect(offer.querySelector('.cysp-offer__header')).toHaveTextContent(/for \d+ months/);
-            expect(offer.querySelector('.cysp-offer__details')).toHaveTextContent(/APR.*% • \$[\d,.]+ Interest/);
-            expect(offer.querySelector('.cysp-offer__details')).toHaveTextContent(`${apr}%`);
-            expect(offer.querySelector('.cysp-offer__total-label')).toHaveTextContent('Total');
-            expect(offer.querySelector('.cysp-offer__total')).toHaveTextContent(/\$[\d,.]+/);
+            expect(offer.querySelector('.cysp-offer__details')).toHaveTextContent('APR* 0%');
+            expect(offer.querySelector('.cysp-offer__details')).not.toHaveTextContent(/interest|•/i);
         });
     });
 

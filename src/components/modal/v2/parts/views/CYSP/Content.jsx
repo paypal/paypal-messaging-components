@@ -7,11 +7,12 @@ import PaymentSchedule from '../../PaymentSchedule';
 import InlineLinks from '../../InlineLinks';
 import Icon from '../../Icon';
 import MonthlyPlans from './MonthlyPlans';
+import { hasOnlyZeroAprOffers } from './offers';
 import styles from './styles.scss';
 
 const SHORT_TERM = 'PAY_LATER_SHORT_TERM';
 
-const getTileMessage = (body, { meta, offers = [] }) => {
+const getTileMessage = (body, { meta, offers = [] }, zeroAprMessage) => {
     if (typeof body === 'string') {
         return body;
     }
@@ -31,11 +32,14 @@ const getTileMessage = (body, { meta, offers = [] }) => {
         selectedMeta = selectedOffer.meta;
     }
 
-    const message = isQualifying ? body.qualifying : body.nonqualifying;
+    let message = isQualifying ? body.qualifying : body.nonqualifying;
+    if (!isShortTerm && isQualifying && hasOnlyZeroAprOffers(offers)) {
+        message = zeroAprMessage;
+    }
     return message.replace(/\{(\w+)\}/g, (match, name) => selectedMeta[name] ?? match);
 };
 
-const ProductAccordion = ({ header, body, view, examplePlans, paymentSchedule, use5Dot1Design }) => {
+const ProductAccordion = ({ header, body, view, examplePlans, monthlyOffer, paymentSchedule, use5Dot1Design }) => {
     const [expanded, setExpanded] = useState(false);
     const { amount } = useXProps();
     const { meta, content } = view;
@@ -60,7 +64,7 @@ const ProductAccordion = ({ header, body, view, examplePlans, paymentSchedule, u
                 </button>
             </h3>
             <p className="cysp__message">
-                <InlineLinks text={getTileMessage(body, view)} />
+                <InlineLinks text={getTileMessage(body, view, monthlyOffer.zeroAprMessage)} />
             </p>
             <div id={panelId} role="region" aria-labelledby={`${panelId}-button`} hidden={!expanded}>
                 {expanded && isShortTerm && (
@@ -83,7 +87,12 @@ const ProductAccordion = ({ header, body, view, examplePlans, paymentSchedule, u
                     </div>
                 )}
                 {expanded && !isShortTerm && (
-                    <MonthlyPlans view={view} examplePlans={examplePlans} use5Dot1Design={use5Dot1Design} />
+                    <MonthlyPlans
+                        view={view}
+                        examplePlans={examplePlans}
+                        zeroAprLabel={monthlyOffer.zeroAprLabel}
+                        use5Dot1Design={use5Dot1Design}
+                    />
                 )}
             </div>
         </section>
@@ -91,7 +100,15 @@ const ProductAccordion = ({ header, body, view, examplePlans, paymentSchedule, u
 };
 
 export const CYSP = ({
-    content: { disclosureHeadline, disclosure, productTiles, spendingPower, examplePlans, paymentSchedule },
+    content: {
+        disclosureHeadline,
+        disclosure,
+        productTiles,
+        spendingPower,
+        examplePlans,
+        monthlyOffer,
+        paymentSchedule
+    },
     use5Dot1Design
 }) => {
     const { views } = useServerData();
@@ -112,6 +129,7 @@ export const CYSP = ({
                                     body={tile.body}
                                     view={view}
                                     examplePlans={examplePlans}
+                                    monthlyOffer={monthlyOffer}
                                     paymentSchedule={paymentSchedule}
                                     use5Dot1Design={use5Dot1Design}
                                 />

@@ -31,7 +31,8 @@ const TermsTable = ({
     useNewCheckoutDesign,
     useDarkMode,
     language,
-    compact
+    compact,
+    compactZeroAprLabel
 }) => {
     const { offerCountry } = meta;
     const offerAccordionCountries = ['AT', 'DE', 'ES', 'IT'];
@@ -100,6 +101,7 @@ const TermsTable = ({
                 offerCountry={offerCountry}
                 language={language}
                 compact={compact}
+                compactZeroAprLabel={compactZeroAprLabel}
             />
         );
     });

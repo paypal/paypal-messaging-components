@@ -10,7 +10,8 @@ const OfferCard = ({
     useDarkMode,
     offerCountry,
     language,
-    compact
+    compact,
+    compactZeroAprLabel
 }) => {
     const { termsLabel } = content;
     const aprRemoveTrailingZeros = meta?.apr.replace(/\D00$/, '');
@@ -22,6 +23,7 @@ const OfferCard = ({
     };
 
     if (compact) {
+        const allZeroApr = compactZeroAprLabel !== undefined;
         return (
             <div className="offer__container cysp-offer">
                 <h3
@@ -33,11 +35,16 @@ const OfferCard = ({
                 <div className="cysp-offer__details">
                     <span
                         // eslint-disable-next-line react/no-danger
-                        dangerouslySetInnerHTML={{ __html: aprFieldTitle }}
+                        dangerouslySetInnerHTML={{ __html: allZeroApr ? compactZeroAprLabel : aprFieldTitle }}
                     />{' '}
-                    {aprRemoveTrailingZeros}% <span aria-hidden="true">•</span>{' '}
-                    {addCurrencySuffix(meta?.formattedTotalInterest)}{' '}
-                    <span className="cysp-offer__interest-label">{termsLabel?.totalInterest}</span>
+                    {allZeroApr ? '0' : aprRemoveTrailingZeros}%
+                    {!allZeroApr && (
+                        <span>
+                            {' '}
+                            <span aria-hidden="true">•</span> {addCurrencySuffix(meta?.formattedTotalInterest)}{' '}
+                            <span className="cysp-offer__interest-label">{termsLabel?.totalInterest}</span>
+                        </span>
+                    )}
                 </div>
                 <strong className="cysp-offer__total">{addCurrencySuffix(meta?.formattedTotalCost)}</strong>
             </div>

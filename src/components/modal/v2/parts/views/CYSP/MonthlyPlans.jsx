@@ -6,10 +6,11 @@ import { getOrCreateDeviceID } from '../../../../../../utils';
 import TermsTable from '../../TermsTable';
 import InlineLinks from '../../InlineLinks';
 import { getAPRDetails } from '../LongTerm/Content';
+import { hasOnlyZeroAprOffers } from './offers';
 
 const EXAMPLE_AMOUNT = 250;
 
-const MonthlyPlans = ({ view, examplePlans, use5Dot1Design }) => {
+const MonthlyPlans = ({ view, examplePlans, zeroAprLabel, use5Dot1Design }) => {
     const xProps = useXProps();
     const [example, setExample] = useState();
     const needsExample = !view.offers.some(offer => offer.meta.qualifying === 'true');
@@ -48,7 +49,12 @@ const MonthlyPlans = ({ view, examplePlans, use5Dot1Design }) => {
     const isLoading = needsExample && !currentExample;
     const hasError = needsExample && currentExample?.error;
     const displayedView = needsExample ? currentExample?.view : view;
-    const aprDisclaimer = displayedView && getAPRDetails({ ...displayedView.content, offers: displayedView.offers });
+    const allZeroApr = displayedView && hasOnlyZeroAprOffers(displayedView.offers);
+    // Keep equivalent zero formats aligned with getAPRDetails' zero-APR disclosure selection.
+    const disclaimerOffers = allZeroApr
+        ? displayedView.offers.map(offer => ({ ...offer, meta: { ...offer.meta, apr: '0' } }))
+        : displayedView?.offers;
+    const aprDisclaimer = displayedView && getAPRDetails({ ...displayedView.content, offers: disclaimerOffers });
     const disclaimers = displayedView?.offers
         .filter(offer => offer.meta.qualifying === 'true')
         .map(offer => aprDisclaimer[offer.meta.total_payments]?.aprDisclaimer ?? aprDisclaimer.default.aprDisclaimer);
@@ -72,6 +78,7 @@ const MonthlyPlans = ({ view, examplePlans, use5Dot1Design }) => {
                         use5Dot1Design={use5Dot1Design}
                         language={view.meta.language}
                         compact
+                        compactZeroAprLabel={allZeroApr ? zeroAprLabel : undefined}
                     />
                     {!isLoading && (
                         <p className="cysp__apr-disclaimer">

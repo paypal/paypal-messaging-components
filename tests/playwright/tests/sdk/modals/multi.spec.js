@@ -333,6 +333,35 @@ modalTest.describe('Short Term Modals', () => {
 });
 
 modalTest.describe('US/DE Product List Modals', () => {
+    modalTest('CYSP shows zero-APR copy and compact plans', async ({ navigatePage, loadModal, page }) => {
+        await navigatePage({ account: 'DEV_US_MULTI_RB_CYSP', amount: 600 });
+        await page.waitForLoadState('load');
+        const modalIframeElement = await loadModal();
+        const modalIframe = await modalIframeElement.contentFrame();
+        await expect(modalIframe.locator('#close-btn')).toBeFocused();
+        await page.waitForLoadState('networkidle');
+        const tile = modalIframe
+            .locator('.cysp__tile')
+            .filter({ has: modalIframe.getByRole('button', { name: 'Pay Monthly' }) });
+        const message = tile.locator('.cysp__message');
+        await expect(message).toHaveText('As low as $25.00/mo at 0%$0 due today. No late fees.');
+        await expect(message.locator('br')).toHaveCount(1);
+        await tile.getByRole('button', { name: 'Pay Monthly' }).click();
+        const offers = tile.locator('.cysp-offer');
+        await expect(offers).toHaveCount(3);
+        const details = offers.locator('.cysp-offer__details');
+        await expect(details).toHaveText(['APR* 0%', 'APR* 0%', 'APR* 0%']);
+        await expect(offers.locator('.cysp-offer__interest-label')).toHaveCount(0);
+        const rowsFit = await offers.evaluateAll(elements =>
+            elements.every(element =>
+                ['.cysp-offer__header', '.cysp-offer__details'].every(
+                    selector => element.querySelector(selector).getBoundingClientRect().height <= 20
+                )
+            )
+        );
+        expect(rowsFit).toBe(true);
+    });
+
     modalTest('US, DE Product List', async ({ navigatePage, loadModal, modalAxeCoreScan }) => {
         await navigatePage({ account: 'DEV_US_MULTI', amount: 200, offer: '' });
         const modalIframe = await loadModal();

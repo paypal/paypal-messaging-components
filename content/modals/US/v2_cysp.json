@@ -50,6 +50,10 @@
             "loadingLabel": "Loading example plans",
             "error": "Unable to load example plans. Please try again later."
         },
+        "monthlyOffer": {
+            "zeroAprMessage": "As low as {periodicPayment}/mo at 0%<br />$0 due today. No late fees.",
+            "zeroAprLabel": "APR*"
+        },
         "spendingPower": {
             "subtext": "Spending power is the total estimated amount you can spend with Pay Later on eligible purchases from $10–$10,000. Choose PayPal at checkout when you're ready.",
             "buttonText": "See Your Spending Power"
