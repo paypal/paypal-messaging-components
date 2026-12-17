@@ -2102,10 +2102,6 @@ export default {
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                template: 'v2_ppc_ni.json',
-                product: OFFER.PAYPAL_CREDIT_NO_INTEREST
-            },
-            {
                 template: 'v2_long_term.json',
                 offersTemplate: 'v2_long_term.json',
                 product: OFFER.PAY_LATER_LONG_TERM
@@ -2130,11 +2126,6 @@ export default {
             },
             {
                 amount: 1500.01,
-                template: 'ppc_ni_q.json',
-                product: OFFER.PAYPAL_CREDIT_NO_INTEREST
-            },
-            {
-                amount: 10000,
                 template: '/prequalification/long_term_multi_gtz.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             },
@@ -2154,40 +2145,31 @@ export default {
                     maxAmount: 1500
                 }
             ],
-            [OFFER.PAYPAL_CREDIT_NO_INTEREST]: [
-                {
-                    totalPayments: 6,
-                    apr: 0,
-                    nominalRate: 0,
-                    minAmount: 149,
-                    maxAmount: 9999.99
-                }
-            ],
             [OFFER.PAY_LATER_LONG_TERM]: [
                 {
                     totalPayments: 6,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 49,
                     maxAmount: 2999.99
                 },
                 {
                     totalPayments: 12,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 49,
                     maxAmount: 10000
                 },
                 {
                     totalPayments: 24,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 500,
                     maxAmount: 10000
                 },
                 {
                     totalPayments: 36,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 3000,
                     maxAmount: 10000
@@ -2234,28 +2216,28 @@ export default {
             [OFFER.PAY_LATER_LONG_TERM]: [
                 {
                     totalPayments: 6,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 49,
                     maxAmount: 2999.99
                 },
                 {
                     totalPayments: 12,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 49,
                     maxAmount: 10000
                 },
                 {
                     totalPayments: 24,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 500,
                     maxAmount: 10000
                 },
                 {
                     totalPayments: 36,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 3000,
                     maxAmount: 10000
@@ -2273,10 +2255,6 @@ export default {
             {
                 template: 'v2_short_term.json',
                 product: OFFER.PAY_LATER_SHORT_TERM
-            },
-            {
-                template: 'v2_ppc_ni.json',
-                product: OFFER.PAYPAL_CREDIT_NO_INTEREST
             },
             {
                 template: 'v2_long_term_rb.json',
@@ -2302,11 +2280,6 @@ export default {
             },
             {
                 amount: 1500.01,
-                template: 'ppc_ni_q.json',
-                product: OFFER.PAYPAL_CREDIT_NO_INTEREST
-            },
-            {
-                amount: 10000,
                 template: '/prequalification/long_term_multi_eqz.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             },
@@ -2324,15 +2297,6 @@ export default {
                     nominalRate: 0,
                     minAmount: 30,
                     maxAmount: 1500
-                }
-            ],
-            [OFFER.PAYPAL_CREDIT_NO_INTEREST]: [
-                {
-                    totalPayments: 6,
-                    apr: 0,
-                    nominalRate: 0,
-                    minAmount: 149,
-                    maxAmount: 9999.99
                 }
             ],
             [OFFER.PAY_LATER_LONG_TERM]: [
@@ -2447,10 +2411,6 @@ export default {
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                template: 'v2_ppc_ni.json',
-                product: OFFER.PAYPAL_CREDIT_NO_INTEREST
-            },
-            {
                 template: 'v2_long_term_rb.json',
                 offersTemplate: 'v2_long_term_rb.json',
                 product: OFFER.PAY_LATER_LONG_TERM
@@ -2474,11 +2434,6 @@ export default {
             },
             {
                 amount: 1500.01,
-                template: 'ppc_ni_q.json',
-                product: OFFER.PAYPAL_CREDIT_NO_INTEREST
-            },
-            {
-                amount: 10000,
                 template: '/prequalification/long_term_multi_eqz_mixed.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             },
@@ -2498,15 +2453,6 @@ export default {
                     maxAmount: 1500
                 }
             ],
-            [OFFER.PAYPAL_CREDIT_NO_INTEREST]: [
-                {
-                    totalPayments: 6,
-                    apr: 0,
-                    nominalRate: 0,
-                    minAmount: 149,
-                    maxAmount: 9999.99
-                }
-            ],
             [OFFER.PAY_LATER_LONG_TERM]: [
                 {
                     totalPayments: 6,
@@ -2524,14 +2470,14 @@ export default {
                 },
                 {
                     totalPayments: 24,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 500,
                     maxAmount: 10000
                 },
                 {
                     totalPayments: 36,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 3000,
                     maxAmount: 10000
@@ -2592,14 +2538,14 @@ export default {
                 },
                 {
                     totalPayments: 24,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 500,
                     maxAmount: 10000
                 },
                 {
                     totalPayments: 36,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 3000,
                     maxAmount: 10000

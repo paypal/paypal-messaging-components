@@ -65,8 +65,9 @@ describe('CYSP upstream experience', () => {
     });
 
     test('renders the requested order, independent accessible accordions, financing details, and two Terms paragraphs', () => {
-        const { getByRole, getAllByRole, container } = render(<BodyContent />);
+        const { getByRole, getAllByRole, queryByRole, container } = render(<BodyContent />);
         expect(getByRole('heading', { name: 'Your Pay Later spending power' })).toBeInTheDocument();
+        expect(queryByRole('heading', { name: /what.s your spending power/i })).not.toBeInTheDocument();
         const pi4 = getByRole('button', { name: 'Pay in 4' });
         const pm = getByRole('button', { name: 'Pay Monthly' });
         expect(getAllByRole('button').map(button => button.textContent)).toEqual([
@@ -98,6 +99,26 @@ describe('CYSP upstream experience', () => {
         fireEvent.click(pi4);
         expect(pi4).toHaveAttribute('aria-expanded', 'false');
         expect(schedule).toHaveAttribute('hidden');
+    });
+
+    test.each(['0', '15.99'])('shows %s%% APR, interest and total in compact Pay Monthly offers', apr => {
+        loadAccount('DEV_US_MULTI_RB_CYSP', 600);
+        const view = mockServerData.views.find(item => item.meta.product === 'PAY_LATER_LONG_TERM');
+        view.offers = view.offers.map(offer => ({ ...offer, meta: { ...offer.meta, apr } }));
+        mockServerData.views.find(item => item.meta.product === 'CYSP').content.spendingPower.headline =
+            'What’s your spending power?';
+        const { getByRole, queryByRole } = render(<BodyContent />);
+        expect(queryByRole('heading', { name: /what.s your spending power/i })).not.toBeInTheDocument();
+        fireEvent.click(getByRole('button', { name: 'Pay Monthly' }));
+        const offers = getByRole('region', { name: 'Pay Monthly' }).querySelectorAll('.cysp-offer');
+        expect(offers.length).toBeGreaterThan(0);
+        offers.forEach(offer => {
+            expect(offer.querySelector('.cysp-offer__header')).toHaveTextContent(/for \d+ months/);
+            expect(offer.querySelector('.cysp-offer__details')).toHaveTextContent(/APR.*% • \$[\d,.]+ Interest/);
+            expect(offer.querySelector('.cysp-offer__details')).toHaveTextContent(`${apr}%`);
+            expect(offer.querySelector('.cysp-offer__total-label')).toHaveTextContent('Total');
+            expect(offer.querySelector('.cysp-offer__total')).toHaveTextContent(/\$[\d,.]+/);
+        });
     });
 
     test('renders a disclosure link in each Terms paragraph without changing the disclosure copy', () => {
@@ -175,9 +196,9 @@ describe('CYSP upstream experience', () => {
     test.each([
         [undefined, 'Available for purchases of $49 to $10,000.'],
         [48.99, 'Available for purchases of $49 to $10,000.'],
-        [49, 'As low as $4.08/mo or 0% APR up to 6mo.'],
-        [150, 'As low as $12.50/mo or 0% APR up to 6mo.'],
-        [10000, 'As low as $277.78/mo or 0% APR up to 6mo.'],
+        [49, 'As low as $5.15/mo or 0% APR up to 6mo.'],
+        [150, 'As low as $15.75/mo or 0% APR up to 6mo.'],
+        [10000, 'As low as $494.44/mo or 0% APR up to 6mo.'],
         [10000.01, 'Available for purchases of $49 to $10,000.']
     ])('selects two-line PM tile copy at amount %s', (amount, message) => {
         loadAccount('DEV_US_LONG_TERM_CYSP', amount);
@@ -194,12 +215,12 @@ describe('CYSP upstream experience', () => {
         view.offers = [view.offers[0]];
         const { container, rerender } = render(<BodyContent />);
         expect(container.querySelector('.cysp__message')).toHaveTextContent(
-            'As low as $100.00/mo or 0% APR up to 6mo.'
+            'As low as $113.00/mo or 0% APR up to 6mo.'
         );
         view.offers[0].meta.apr = '9.99';
         rerender(<BodyContent />);
         expect(container.querySelector('.cysp__message')).toHaveTextContent(
-            'As low as $100.00/mo or 0% APR up to 6mo.'
+            'As low as $113.00/mo or 0% APR up to 6mo.'
         );
         view.offers.push({
             ...view.offers[0],
@@ -241,8 +262,8 @@ describe('CYSP upstream experience', () => {
             expect(getByText('Example plans for a purchase of $250.')).toBeInTheDocument();
             const region = getByRole('region', { name: 'Pay Monthly' });
             expect(await within(region).findAllByRole('heading')).toHaveLength(2);
-            expect(within(region).getByRole('heading', { name: /41.67.*6 months/ })).toBeInTheDocument();
-            expect(within(region).getByRole('heading', { name: /20.83.*12 months/ })).toBeInTheDocument();
+            expect(within(region).getByRole('heading', { name: /47.08.*6 months/ })).toBeInTheDocument();
+            expect(within(region).getByRole('heading', { name: /26.25.*12 months/ })).toBeInTheDocument();
             expect(region).not.toHaveTextContent('[object Set]');
             expect(getContent).toHaveBeenCalledWith(
                 expect.objectContaining({ amount: 250, payerId: 'DEV_US_MULTI_CYSP', deviceID: expect.any(String) })
@@ -258,7 +279,7 @@ describe('CYSP upstream experience', () => {
         fireEvent.click(getByRole('button', { name: 'Pay Monthly' }));
         const region = getByRole('region', { name: 'Pay Monthly' });
         expect(within(region).getAllByRole('heading')).toHaveLength(2);
-        expect(within(region).getByRole('heading', { name: /12.50.*12 months/ })).toBeInTheDocument();
+        expect(within(region).getByRole('heading', { name: /15.75.*12 months/ })).toBeInTheDocument();
         expect(queryByText('Example plans for a purchase of $250.')).not.toBeInTheDocument();
         expect(getContent).not.toHaveBeenCalled();
     });
@@ -306,7 +327,7 @@ describe('CYSP upstream experience', () => {
         });
         const region = getByRole('region', { name: 'Pay Monthly' });
         expect(within(region).getAllByRole('heading')).toHaveLength(3);
-        expect(within(region).getByRole('heading', { name: /100.00.*6 months/ })).toBeInTheDocument();
+        expect(within(region).getByRole('heading', { name: /113.00.*6 months/ })).toBeInTheDocument();
         expect(queryByText('Example plans for a purchase of $250.')).not.toBeInTheDocument();
     });
 

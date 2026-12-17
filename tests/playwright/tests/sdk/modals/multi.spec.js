@@ -195,13 +195,39 @@ modalTest.describe('Short Term Modals', () => {
             const modalIframeElement = await loadModal();
             const modalIframe = await modalIframeElement.contentFrame();
             await expect(modalIframe.locator('#close-btn')).toBeFocused();
+            const assertBodyAlignment = async () => {
+                const bounds = await modalIframe.locator('.cysp').evaluate(element => {
+                    const headline = document.querySelector('#header__headline').getBoundingClientRect();
+                    const wrapper = document.querySelector('.content__wrapper').getBoundingClientRect();
+                    return {
+                        headlineLeft: headline.left,
+                        rightEdge: wrapper.right - (headline.left - wrapper.left),
+                        sections: [
+                            element,
+                            element.querySelector('.spending-power-card'),
+                            element.querySelector('.cysp__tiles'),
+                            element.querySelector('.cysp__terms')
+                        ].map(section => {
+                            const rect = section.getBoundingClientRect();
+                            return { left: rect.left, right: rect.right };
+                        })
+                    };
+                });
+                bounds.sections.forEach(section => {
+                    expect(Math.abs(section.left - bounds.headlineLeft)).toBeLessThan(1);
+                    expect(Math.abs(section.right - bounds.rightEdge)).toBeLessThan(1);
+                });
+            };
+            await assertBodyAlignment();
+            await expect(modalIframe.locator('.spending-power-card__headline')).toHaveCount(0);
+            await expect(modalIframe.locator('.spending-power-card__subtext')).toHaveCSS('color', 'rgb(0, 0, 0)');
             const toggle = modalIframe.getByRole('button', { name: 'Pay in 4' });
             await expect(toggle).toHaveAttribute('aria-expanded', 'false');
             await toggle.click();
             await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 
             const schedule = modalIframe.locator('.cysp__schedule');
-            await expect(schedule.getByText('Due today')).toHaveCSS('color', 'rgb(0, 20, 53)');
+            await expect(schedule.getByText('Due today')).toHaveCSS('color', 'rgb(104, 106, 109)');
             const markers = await schedule.locator('.donut__single_payment').evaluateAll(elements =>
                 elements.map(element => {
                     const marker = element.querySelector('.donut__percent');
@@ -237,6 +263,35 @@ modalTest.describe('Short Term Modals', () => {
             });
             expect(markers[3].connectorVisibility).toBe('hidden');
             expect(await schedule.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+
+            await modalIframe.getByRole('button', { name: 'Pay Monthly' }).click();
+            const offers = modalIframe.locator('.cysp-offer');
+            await expect(offers.first()).toBeVisible();
+            await assertBodyAlignment();
+            const measurements = await offers.evaluateAll(elements =>
+                elements.map(offer => {
+                    const header = offer.querySelector('.cysp-offer__header').getBoundingClientRect();
+                    const label = offer.querySelector('.cysp-offer__total-label').getBoundingClientRect();
+                    const details = offer.querySelector('.cysp-offer__details').getBoundingClientRect();
+                    const total = offer.querySelector('.cysp-offer__total').getBoundingClientRect();
+                    return {
+                        headerTop: header.top,
+                        labelTop: label.top,
+                        detailsTop: details.top,
+                        totalTop: total.top,
+                        headerHeight: header.height,
+                        detailsHeight: details.height,
+                        overflows: offer.scrollWidth > offer.clientWidth
+                    };
+                })
+            );
+            measurements.forEach(offer => {
+                expect(Math.abs(offer.headerTop - offer.labelTop)).toBeLessThan(1);
+                expect(Math.abs(offer.detailsTop - offer.totalTop)).toBeLessThan(1);
+                expect(offer.headerHeight).toBeLessThanOrEqual(20);
+                expect(offer.detailsHeight).toBeLessThanOrEqual(20);
+                expect(offer.overflows).toBe(false);
+            });
         }
     );
 

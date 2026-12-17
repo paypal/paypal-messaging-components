@@ -9,7 +9,8 @@ const OfferCard = ({
     useNewCheckoutDesign,
     useDarkMode,
     offerCountry,
-    language
+    language,
+    compact
 }) => {
     const { termsLabel } = content;
     const aprRemoveTrailingZeros = meta?.apr.replace(/\D00$/, '');
@@ -19,6 +20,29 @@ const OfferCard = ({
         if (offerCountry !== 'CA' || !value) return value;
         return language === 'fr-CA' ? value.replace(/\s?\$$/, ' $ CA') : `${value} CAD`;
     };
+
+    if (compact) {
+        return (
+            <div className="offer__container cysp-offer">
+                <h3
+                    className="cysp-offer__header"
+                    // eslint-disable-next-line react/no-danger
+                    dangerouslySetInnerHTML={{ __html: offerHeaderField }}
+                />
+                <strong className="cysp-offer__total-label">{termsLabel?.total}</strong>
+                <div className="cysp-offer__details">
+                    <span
+                        // eslint-disable-next-line react/no-danger
+                        dangerouslySetInnerHTML={{ __html: aprFieldTitle }}
+                    />{' '}
+                    {aprRemoveTrailingZeros}% <span aria-hidden="true">•</span>{' '}
+                    {addCurrencySuffix(meta?.formattedTotalInterest)}{' '}
+                    <span className="cysp-offer__interest-label">{termsLabel?.totalInterest}</span>
+                </div>
+                <strong className="cysp-offer__total">{addCurrencySuffix(meta?.formattedTotalCost)}</strong>
+            </div>
+        );
+    }
 
     return (
         <div

@@ -71,6 +71,7 @@ const MonthlyPlans = ({ view, examplePlans, use5Dot1Design }) => {
                         useV5Design={view.meta.useV5Design}
                         use5Dot1Design={use5Dot1Design}
                         language={view.meta.language}
+                        compact
                     />
                     {!isLoading && (
                         <p className="cysp__apr-disclaimer">

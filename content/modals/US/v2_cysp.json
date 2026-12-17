@@ -51,7 +51,6 @@
             "error": "Unable to load example plans. Please try again later."
         },
         "spendingPower": {
-            "headline": "What’s your spending power?",
             "subtext": "Spending power is the total estimated amount you can spend with Pay Later on eligible purchases from $10–$10,000. Choose PayPal at checkout when you're ready.",
             "buttonText": "See Your Spending Power"
         }

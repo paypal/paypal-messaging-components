@@ -30,7 +30,8 @@ const TermsTable = ({
     use5Dot1Design,
     useNewCheckoutDesign,
     useDarkMode,
-    language
+    language,
+    compact
 }) => {
     const { offerCountry } = meta;
     const offerAccordionCountries = ['AT', 'DE', 'ES', 'IT'];
@@ -98,6 +99,7 @@ const TermsTable = ({
                 useDarkMode={useDarkMode}
                 offerCountry={offerCountry}
                 language={language}
+                compact={compact}
             />
         );
     });

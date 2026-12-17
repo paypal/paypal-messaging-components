@@ -1,11 +1,21 @@
 @use '../../../styles/globals/colors';
+@use '../../../styles/globals/mixins';
 @use '../../../styles/globals/variables';
 
 .cysp {
-    width: 100%;
+    // Match the headline inset after the shared content body's 20px padding.
+    width: calc(100% - 4px);
     max-width: 640px;
     margin: 0 auto;
     color: colors.$text-main;
+
+    @include mixins.tablet {
+        width: calc(100% - 84px);
+    }
+
+    .spending-power-card .spending-power-card__subtext {
+        color: colors.$black;
+    }
 
     &__tiles {
         background: #f5f7fa;
@@ -105,6 +115,46 @@
             span.donut__payment_v5Dot1 {
                 color: colors.$black;
             }
+
+            &:first-child span.donut__timestamp_v5 {
+                color: colors.$v5-gray;
+            }
+        }
+    }
+
+    .cysp-offer {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) max-content;
+        column-gap: 8px;
+        align-items: baseline;
+        font-size: clamp(10px, 3.4vw, 14px);
+        line-height: 20px;
+
+        @include mixins.smallMobile {
+            column-gap: 4px;
+        }
+
+        &::after {
+            grid-column: 1 / -1;
+        }
+
+        &__header {
+            margin: 0;
+            font-size: inherit;
+            font-weight: bold;
+        }
+
+        &__details {
+            color: colors.$v5-gray;
+        }
+
+        &__interest-label {
+            text-transform: lowercase;
+        }
+
+        &__total-label,
+        &__total {
+            text-align: right;
         }
     }
 

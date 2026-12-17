@@ -100,7 +100,7 @@ export const CYSP = ({
         <Fragment>
             <style>{styles._getCss()}</style>
             <div className="cysp">
-                <SpendingPowerCard content={spendingPower} />
+                <SpendingPowerCard content={spendingPower} hideHeadline />
                 <div className="cysp__tiles">
                     {productTiles.payLater.map(tile => {
                         const view = views.find(productView => productView.meta.product === tile.viewName);
