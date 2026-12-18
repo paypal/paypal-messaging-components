@@ -15,7 +15,6 @@ import {
 } from '../lib';
 import Header from './Header';
 import { LongTerm, ShortTerm, NoInterest, ProductList, PayIn1, CYSP } from './views';
-import cyspContent from '../../../../../content/modals/US/v2_cysp.json';
 import CheckoutHeader from './CheckoutHeader';
 import Disclosure from './Disclosure';
 
@@ -43,10 +42,7 @@ const BodyContent = () => {
         [VIEW_IDS.PAY_LATER_SHORT_TERM, VIEW_IDS.PAY_LATER_LONG_TERM].includes(view.meta.product)
     );
     const useCYSP =
-        country === 'US' &&
-        !isCheckout &&
-        hasPayLater &&
-        views.some(view => view.meta.prequalExperience === 'true' || view.meta.product === VIEW_IDS.CYSP);
+        country === 'US' && !isCheckout && hasPayLater && views.some(view => view.meta.product === VIEW_IDS.CYSP);
     const primaryViewName = useMemo(() => {
         if (useCYSP) {
             return VIEW_IDS.CYSP;
@@ -76,11 +72,10 @@ const BodyContent = () => {
         return defaultViewName;
     }, [offer, useCYSP, ...views.map(view => view?.meta?.product)]);
 
-    const [viewName, setViewName] = useState(primaryViewName);
-    const serverContent = useContent(viewName);
-    const serverMeta = useProductMeta(viewName);
-    const content = viewName === VIEW_IDS.CYSP ? { ...cyspContent.content, ...serverContent } : serverContent;
-    const productMeta = viewName === VIEW_IDS.CYSP ? { ...cyspContent.meta, ...serverMeta } : serverMeta;
+    const [selectedViewName, setViewName] = useState(primaryViewName);
+    const viewName = selectedViewName === VIEW_IDS.CYSP && !useCYSP ? primaryViewName : selectedViewName;
+    const content = useContent(viewName);
+    const productMeta = useProductMeta(viewName);
 
     const { headline, subheadline, qualifyingSubheadline = '', closeButtonLabel, cta } = content;
 

@@ -149,8 +149,8 @@ describe('CYSP upstream experience', () => {
         expect(message).toHaveTextContent('As low as $38.00/mo or 0% APR up to 6mo.');
     });
 
-    test('uses the bundled zero-APR copy for a single offer without a server CYSP view', () => {
-        loadLiveAccount('DEV_US_MULTI_RB_CYSP', 600);
+    test('uses the server zero-APR copy for a single offer', () => {
+        loadAccount('DEV_US_MULTI_RB_CYSP', 600);
         const view = mockServerData.views.find(item => item.meta.product === 'PAY_LATER_LONG_TERM');
         view.offers = [view.offers[0]];
         const { getByRole, container } = render(<BodyContent />);
@@ -412,25 +412,41 @@ describe('CYSP upstream experience', () => {
         expect(within(getByRole('region', { name: 'Pay in 4' })).getByText('Due today')).toBeInTheDocument();
     });
 
-    test.each(['DEV_US_MULTI', 'DEV_US_SHORT_TERM', 'DEV_US_LONG_TERM_CYSP'])(
-        'supports flagged live %s responses without server CYSP content, even with an explicit offer',
-        account => {
-            loadLiveAccount(account, 600);
-            mockXProps.offer = 'PAY_LATER_SHORT_TERM';
-            const { getByRole } = render(<BodyContent />);
-            expect(getByRole('heading', { name: 'Your Pay Later spending power' })).toBeInTheDocument();
-        }
-    );
+    test.each([
+        ['DEV_US_MULTI', undefined, 'Buy now, pay over time'],
+        ['DEV_US_MULTI', 'PAY_LATER_SHORT_TERM', 'Pay in 4 interest-free payments'],
+        ['DEV_US_SHORT_TERM', undefined, 'Pay in 4 interest-free payments']
+    ])('preserves existing views for flagged %s without CYSP content and offer %s', (account, offer, headline) => {
+        loadLiveAccount(account, 600);
+        mockXProps.offer = offer;
+        const { getByRole, queryByRole, container } = render(<BodyContent />);
+        expect(getByRole('heading', { name: headline })).toBeInTheDocument();
+        expect(queryByRole('heading', { name: 'Your Pay Later spending power' })).not.toBeInTheDocument();
+        expect(container.querySelector('.cysp')).not.toBeInTheDocument();
+    });
 
-    test('allows server CYSP copy to override bundled content', () => {
-        mockServerData.views.find(view => view.meta.product === 'CYSP').content = {
-            headline: 'Server headline',
-            spendingPower: { headline: 'Server card', buttonText: 'Server CTA' }
-        };
+    test('uses the CYSP content supplied by the server', () => {
+        const { content } = mockServerData.views.find(view => view.meta.product === 'CYSP');
+        content.headline = 'Server headline';
+        content.spendingPower.buttonText = 'Server CTA';
+        content.productTiles.payLater[0].header = 'Server product';
         const { getByRole } = render(<BodyContent />);
         expect(getByRole('heading', { name: 'Server headline' })).toBeInTheDocument();
         expect(getByRole('button', { name: 'Server CTA' })).toBeInTheDocument();
-        expect(getByRole('button', { name: 'Pay in 4' })).toBeInTheDocument();
+        expect(getByRole('button', { name: 'Server product' })).toBeInTheDocument();
+    });
+
+    test('updates the view when a later response removes or restores CYSP content', () => {
+        const { getByRole, rerender } = render(<BodyContent />);
+        expect(getByRole('heading', { name: 'Your Pay Later spending power' })).toBeInTheDocument();
+
+        loadLiveAccount('DEV_US_MULTI', 600);
+        rerender(<BodyContent />);
+        expect(getByRole('heading', { name: 'Buy now, pay over time' })).toBeInTheDocument();
+
+        loadAccount('DEV_US_MULTI_CYSP', 600);
+        rerender(<BodyContent />);
+        expect(getByRole('heading', { name: 'Your Pay Later spending power' })).toBeInTheDocument();
     });
 
     test('preserves unflagged ProductList and explicit product selection', () => {
