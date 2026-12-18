@@ -1,0 +1,176 @@
+@use '../../../styles/globals/colors';
+@use '../../../styles/globals/mixins';
+@use '../../../styles/globals/variables';
+
+.cysp {
+    // Match the headline inset after the shared content body's 20px padding.
+    width: calc(100% - 4px);
+    max-width: 640px;
+    margin: 0 auto;
+    color: colors.$text-main;
+
+    @include mixins.tablet {
+        width: calc(100% - 84px);
+    }
+
+    .spending-power-card .spending-power-card__subtext {
+        color: colors.$black;
+    }
+
+    &__tiles {
+        background: #f5f7fa;
+        border-radius: 12px;
+    }
+
+    &__tile {
+        position: relative;
+        padding: 20px;
+        background: #f5f7fa;
+
+        &:first-child {
+            border-radius: 12px 12px 0 0;
+        }
+
+        &:last-child {
+            border-radius: 0 0 12px 12px;
+        }
+
+        &:only-child {
+            border-radius: 12px;
+        }
+
+        & + &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 20px;
+            right: 20px;
+            border-top: 1px solid colors.$v5-gray;
+        }
+    }
+
+    &__tile-heading {
+        margin: 0;
+    }
+
+    &__toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        width: 100%;
+        border: none;
+        padding: 0;
+        background: none;
+        color: inherit;
+        font-family: variables.$paypal-open;
+        font-size: 18px;
+        font-weight: bold;
+        text-align: left;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 3px solid #0070e0;
+            outline-offset: 4px;
+        }
+    }
+
+    &__message {
+        margin: 8px 0 0;
+        font-size: 16px;
+        line-height: 1.5;
+        color: colors.$v5-gray;
+    }
+
+    &__schedule {
+        margin-top: 20px;
+
+        .donuts__container {
+            position: static;
+            transform: none;
+        }
+
+        .donut__single_payment {
+            svg .donut__percent {
+                stroke: colors.$v5-gray;
+                stroke-width: 1.5px;
+                stroke-dasharray: none;
+                fill: none;
+            }
+
+            &:first-child svg .donut__percent {
+                stroke: colors.$black;
+                fill: colors.$black;
+            }
+
+            .svg::after {
+                border-top-style: solid;
+            }
+
+            &:last-child .svg::after {
+                transform: none;
+            }
+
+            span.donut__payment_v5,
+            span.donut__payment_v5Dot1 {
+                color: colors.$black;
+            }
+
+            &:first-child span.donut__timestamp_v5 {
+                color: colors.$v5-gray;
+            }
+        }
+    }
+
+    .cysp-offer {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) max-content;
+        column-gap: 8px;
+        align-items: baseline;
+        font-size: clamp(10px, 3.4vw, 14px);
+        line-height: 20px;
+
+        @include mixins.smallMobile {
+            column-gap: 4px;
+        }
+
+        &::after {
+            grid-column: 1 / -1;
+        }
+
+        &__header {
+            margin: 0;
+            font-size: inherit;
+            font-weight: bold;
+        }
+
+        &__details {
+            color: colors.$v5-gray;
+        }
+
+        &__interest-label {
+            text-transform: lowercase;
+        }
+
+        &__total-label,
+        &__total {
+            text-align: right;
+        }
+    }
+
+    .offer__wrapper {
+        margin-top: 20px;
+    }
+
+    &__apr-disclaimer,
+    &__terms {
+        font-size: 14px;
+        line-height: 20px;
+        color: colors.$v5-gray;
+    }
+
+    &__terms h3 {
+        font-size: 18px;
+        color: colors.$text-main;
+    }
+}

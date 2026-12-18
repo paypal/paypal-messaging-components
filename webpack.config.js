@@ -81,6 +81,12 @@ module.exports = (env = {}) => {
         })
     });
 
+    // CYSP is bundled as structured JSON rather than Grumbler's default raw text.
+    [COMPONENTS_CONFIG, LANDER_COMPONENTS_CONFIG].forEach(config => {
+        const rawLoader = config.module.rules.find(rule => rule.loader?.includes('raw-loader'));
+        rawLoader.exclude = /v2_cysp\.json$/;
+    });
+
     const RENDERING_CONFIG = getWebpackConfig({
         entry: {
             renderMessage: './src/server/index.js'

@@ -1,0 +1,490 @@
+/** @jsx h */
+import { h } from 'preact';
+import { act, render, fireEvent, within } from '@testing-library/preact';
+
+import BodyContent from 'src/components/modal/v2/parts/BodyContent';
+import { getContent, openPrequalification } from 'src/components/modal/v2/lib/utils';
+import getDevAccountDetails from '../../../../../../../../utils/devServerProxy/lib/devAccountDetails';
+import { populateTemplate } from '../../../../../../../../utils/devServerProxy/lib/miscellaneous';
+import usAccounts from '../../../../../../../../utils/devServerProxy/config/US';
+
+let mockServerData;
+let mockXProps;
+
+jest.mock('src/components/modal/v2/lib/providers', () => ({
+    ...jest.requireActual('src/components/modal/v2/lib/providers'),
+    useServerData: () => mockServerData,
+    useXProps: () => mockXProps,
+    useScroll: () => ({ scrollTo: jest.fn() }),
+    useTransitionState: () => ['OPEN', jest.fn()],
+    useDisclosureView: () => ({})
+}));
+
+jest.mock('src/components/modal/v2/lib/hooks/prefersDarkMode', () => () => false);
+jest.mock('src/components/modal/v2/parts/Calculator', () => () => <div>Purchase calculator</div>);
+jest.mock('src/components/modal/v2/parts/views/CYSP/styles.scss', () => ({ _getCss: () => '' }));
+jest.mock('src/components/modal/v2/parts/views/ShortTerm/styles.scss', () => ({ _getCss: () => '' }));
+jest.mock('src/components/modal/v2/parts/views/ProductList/styles.scss', () => ({ _getCss: () => '' }));
+jest.mock('src/components/modal/v2/lib/utils', () => ({
+    ...jest.requireActual('src/components/modal/v2/lib/utils'),
+    openPrequalification: jest.fn(),
+    getContent: jest.fn()
+}));
+
+const getAccountData = (account, amount) => {
+    const data = getDevAccountDetails({ account, amount });
+    return {
+        country: data.country,
+        payerId: account,
+        views: data.modalViews.map(({ template, morsVars, offers }) => ({
+            ...JSON.parse(populateTemplate(template, morsVars)),
+            ...(offers && {
+                offers: offers.map(offer => JSON.parse(populateTemplate(offer.template, offer.morsVars)))
+            })
+        }))
+    };
+};
+
+const loadAccount = (account, amount) => {
+    mockServerData = getAccountData(account, amount);
+    mockXProps = { payerId: account, amount, onClick: jest.fn() };
+};
+
+const loadLiveAccount = (account, amount) => {
+    loadAccount(account, amount);
+    mockServerData.views = mockServerData.views.filter(view => view.meta.product !== 'CYSP');
+    mockServerData.views[0].meta.prequalExperience = 'true';
+};
+
+describe('CYSP upstream experience', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        loadAccount('DEV_US_MULTI_CYSP', 600);
+        getContent.mockReset();
+        getContent.mockResolvedValue(getAccountData('DEV_US_MULTI_CYSP', 250));
+    });
+
+    test('renders the requested order, independent accessible accordions, financing details, and two Terms paragraphs', () => {
+        const { getByRole, getAllByRole, queryByRole, container } = render(<BodyContent />);
+        expect(getByRole('heading', { name: 'Your Pay Later spending power' })).toBeInTheDocument();
+        expect(queryByRole('heading', { name: /what.s your spending power/i })).not.toBeInTheDocument();
+        const pi4 = getByRole('button', { name: 'Pay in 4' });
+        const pm = getByRole('button', { name: 'Pay Monthly' });
+        expect(getAllByRole('button').map(button => button.textContent)).toEqual([
+            '',
+            'See Your Spending Power',
+            'Pay in 4',
+            'Pay Monthly'
+        ]);
+        expect(pi4).toHaveAttribute('aria-expanded', 'false');
+        expect(pm).toHaveAttribute('aria-expanded', 'false');
+        expect(getByRole('heading', { name: 'Terms' }).parentElement.querySelectorAll('p')).toHaveLength(2);
+        expect(container.querySelector('.cysp__message')).toHaveTextContent('4 payments of $150.00, starting today.');
+
+        fireEvent.click(pi4);
+        expect(pi4).toHaveAttribute('aria-expanded', 'true');
+        const schedule = getByRole('region', { name: 'Pay in 4' });
+        expect(schedule).toHaveAttribute('id', pi4.getAttribute('aria-controls'));
+        expect(within(schedule).getByText('Due today')).toBeInTheDocument();
+        expect(schedule.querySelectorAll('.donut__payment_v5')).toHaveLength(4);
+        expect(schedule.querySelectorAll('.donut__payment_v5')[0]).toHaveTextContent('$150.00');
+
+        fireEvent.click(pm);
+        const terms = getByRole('region', { name: 'Pay Monthly' });
+        expect(within(terms).getAllByRole('heading')).toHaveLength(3);
+        expect(terms.querySelectorAll('.offer__container')).toHaveLength(3);
+        expect(terms).not.toHaveTextContent('[object Set]');
+        expect(getContent).not.toHaveBeenCalled();
+        expect(pi4).toHaveAttribute('aria-expanded', 'true');
+        fireEvent.click(pi4);
+        expect(pi4).toHaveAttribute('aria-expanded', 'false');
+        expect(schedule).toHaveAttribute('hidden');
+    });
+
+    test.each(['0', '0.00', '0.000'])(
+        'shows zero-APR copy and omits interest when all qualifying offers are %s%%',
+        apr => {
+            loadAccount('DEV_US_MULTI_RB_CYSP', 600);
+            const view = mockServerData.views.find(item => item.meta.product === 'PAY_LATER_LONG_TERM');
+            view.offers = view.offers.map(offer => ({
+                ...offer,
+                meta: { ...offer.meta, apr: offer.meta.qualifying === 'true' ? apr : '26' }
+            }));
+            mockServerData.views.find(item => item.meta.product === 'CYSP').content.spendingPower.headline =
+                'What’s your spending power?';
+            const { getByRole, queryByRole, container } = render(<BodyContent />);
+            expect(queryByRole('heading', { name: /what.s your spending power/i })).not.toBeInTheDocument();
+            const message = container.querySelectorAll('.cysp__message')[1];
+            expect(message).toHaveTextContent('As low as $25.00/mo at 0%');
+            expect(message).toHaveTextContent('$0 due today. No late fees.');
+            fireEvent.click(getByRole('button', { name: 'Pay Monthly' }));
+            const offers = getByRole('region', { name: 'Pay Monthly' }).querySelectorAll('.cysp-offer');
+            expect(offers.length).toBeGreaterThan(0);
+            offers.forEach(offer => {
+                expect(offer.querySelector('.cysp-offer__header')).toHaveTextContent(/for \d+ months/);
+                expect(offer.querySelector('.cysp-offer__details')).toHaveTextContent('APR* 0%');
+                expect(offer.querySelector('.cysp-offer__details')).not.toHaveTextContent(/interest|•/i);
+                expect(offer.querySelector('.cysp-offer__total-label')).toHaveTextContent('Total');
+                expect(offer.querySelector('.cysp-offer__total')).toHaveTextContent(/\$[\d,.]+/);
+            });
+            expect(container.querySelector('.cysp__apr-disclaimer')).toHaveTextContent(
+                view.offers[0].content.disclaimer.zeroAPR
+            );
+        }
+    );
+
+    test('retains existing tile copy and interest for mixed and invalid APRs', () => {
+        const view = mockServerData.views.find(item => item.meta.product === 'PAY_LATER_LONG_TERM');
+        view.offers[0].meta.apr = '0.00';
+        const { getByRole, container, rerender } = render(<BodyContent />);
+        const message = container.querySelectorAll('.cysp__message')[1];
+        expect(message).toHaveTextContent('As low as $38.00/mo or 0% APR up to 6mo.');
+        fireEvent.click(getByRole('button', { name: 'Pay Monthly' }));
+        const offers = getByRole('region', { name: 'Pay Monthly' }).querySelectorAll('.cysp-offer');
+        expect(offers[0].querySelector('.cysp-offer__details')).toHaveTextContent(/0% •.*Interest/);
+        expect(offers[1].querySelector('.cysp-offer__details')).toHaveTextContent(/26% •.*Interest/);
+
+        view.offers = view.offers.map(offer => ({ ...offer, meta: { ...offer.meta, apr: '' } }));
+        rerender(<BodyContent />);
+        expect(message).toHaveTextContent('As low as $38.00/mo or 0% APR up to 6mo.');
+    });
+
+    test('uses the server zero-APR copy for a single offer', () => {
+        loadAccount('DEV_US_MULTI_RB_CYSP', 600);
+        const view = mockServerData.views.find(item => item.meta.product === 'PAY_LATER_LONG_TERM');
+        view.offers = [view.offers[0]];
+        const { getByRole, container } = render(<BodyContent />);
+        expect(container.querySelectorAll('.cysp__message')[1]).toHaveTextContent('As low as $100.00/mo at 0%');
+        fireEvent.click(getByRole('button', { name: 'Pay Monthly' }));
+        const offer = getByRole('region', { name: 'Pay Monthly' }).querySelector('.cysp-offer');
+        expect(offer.querySelector('.cysp-offer__details')).toHaveTextContent('APR* 0%');
+        expect(offer.querySelector('.cysp-offer__details')).not.toHaveTextContent(/interest|•/i);
+    });
+
+    test('applies zero-APR table formatting to fetched example offers', async () => {
+        loadAccount('DEV_US_LONG_TERM_CYSP');
+        const example = getAccountData('DEV_US_LONG_TERM_CYSP', 250);
+        const view = example.views.find(item => item.meta.product === 'PAY_LATER_LONG_TERM');
+        view.offers = view.offers.map(offer => ({ ...offer, meta: { ...offer.meta, apr: '0.00' } }));
+        getContent.mockResolvedValue(example);
+        const { getByRole, getByText } = render(<BodyContent />);
+        await act(async () => fireEvent.click(getByRole('button', { name: 'Pay Monthly' })));
+        expect(getByText('Example plans for a purchase of $250.')).toBeInTheDocument();
+        const region = getByRole('region', { name: 'Pay Monthly' });
+        await within(region).findAllByRole('heading');
+        const offers = region.querySelectorAll('.cysp-offer');
+        expect(offers.length).toBeGreaterThan(0);
+        offers.forEach(offer => {
+            expect(offer.querySelector('.cysp-offer__details')).toHaveTextContent('APR* 0%');
+            expect(offer.querySelector('.cysp-offer__details')).not.toHaveTextContent(/interest|•/i);
+        });
+    });
+
+    test('renders a disclosure link in each Terms paragraph without changing the disclosure copy', () => {
+        const { getByRole } = render(<BodyContent />);
+        const terms = getByRole('heading', { name: 'Terms' }).parentElement;
+        const paragraphs = terms.querySelectorAll('p');
+        expect(paragraphs).toHaveLength(2);
+        expect(paragraphs[0]).toHaveTextContent('purchases of $10 to $2,000');
+        expect(paragraphs[0]).toHaveTextContent('Find more disclosures related to Pay in 4.');
+        expect(paragraphs[1]).toHaveTextContent('Find more disclosures by going to PayPal’s page on Pay Later.');
+        paragraphs.forEach(paragraph => {
+            const link = within(paragraph).getByRole('link', { name: 'Find more disclosures, opens new tab.' });
+            expect(link).toHaveTextContent('Find more disclosures');
+            expect(link).toHaveAttribute(
+                'href',
+                'https://www.paypal.com/us/digital-wallet/ways-to-pay/buy-now-pay-later'
+            );
+            expect(link).toHaveAttribute('target', '__blank');
+        });
+    });
+
+    test.each([undefined, null, ''])('shows ordinal payment labels for a missing amount %s', amount => {
+        loadAccount('DEV_US_SHORT_TERM_CYSP', amount);
+        const { getByRole } = render(<BodyContent />);
+        fireEvent.click(getByRole('button', { name: 'Pay in 4' }));
+        const schedule = getByRole('region', { name: 'Pay in 4' });
+        expect([...schedule.querySelectorAll('.donut__payment_v5')].map(element => element.textContent)).toEqual([
+            '1st',
+            '2nd',
+            '3rd',
+            '4th'
+        ]);
+        expect(within(schedule).getByText('Due today')).toBeInTheDocument();
+        expect(within(schedule).getByText('2 weeks')).toBeInTheDocument();
+    });
+
+    test('keeps nonqualifying supplied amounts distinct from missing amounts', () => {
+        loadAccount('DEV_US_SHORT_TERM_CYSP', 1);
+        const { getByRole } = render(<BodyContent />);
+        fireEvent.click(getByRole('button', { name: 'Pay in 4' }));
+        const schedule = getByRole('region', { name: 'Pay in 4' });
+        expect(schedule.querySelectorAll('.donut__payment_v5')).toHaveLength(0);
+        expect(within(schedule).getByText('Due today')).toBeInTheDocument();
+    });
+
+    test.each(Object.keys(usAccounts).filter(account => account.endsWith('_CYSP')))(
+        '%s routes to CYSP and shows only available products',
+        account => {
+            loadAccount(account, 600);
+            const { getByRole, queryByRole } = render(<BodyContent />);
+            expect(getByRole('heading', { name: 'Your Pay Later spending power' })).toBeInTheDocument();
+            ['PAY_LATER_SHORT_TERM', 'PAY_LATER_LONG_TERM'].forEach((product, index) => {
+                const available = mockServerData.views.some(view => view.meta.product === product);
+                expect(Boolean(queryByRole('button', { name: ['Pay in 4', 'Pay Monthly'][index] }))).toBe(available);
+            });
+            expect(queryByRole('button', { name: /PayPal Credit Card/ })).not.toBeInTheDocument();
+        }
+    );
+
+    test.each([
+        [undefined, 'Available for purchases of $10 to $2,000.'],
+        [29.99, 'Available for purchases of $10 to $2,000.'],
+        [30, '4 payments of $7.50, starting today.'],
+        [1500, '4 payments of $375.00, starting today.'],
+        [1500.01, 'Available for purchases of $10 to $2,000.']
+    ])('selects two-line Pi4 tile copy at amount %s', (amount, message) => {
+        loadAccount('DEV_US_SHORT_TERM_CYSP', amount);
+        const { container } = render(<BodyContent />);
+        const messageContent = container.querySelector('.cysp__message > span');
+        expect(messageContent.querySelectorAll('br')).toHaveLength(1);
+        expect(messageContent.firstChild.textContent).toBe(message);
+        expect(messageContent.lastChild.textContent).toBe('Interest-free. No late fees.');
+    });
+
+    test.each([
+        [undefined, 'Available for purchases of $49 to $10,000.'],
+        [48.99, 'Available for purchases of $49 to $10,000.'],
+        [49, 'As low as $5.15/mo or 0% APR up to 6mo.'],
+        [150, 'As low as $15.75/mo or 0% APR up to 6mo.'],
+        [10000, 'As low as $494.44/mo or 0% APR up to 6mo.'],
+        [10000.01, 'Available for purchases of $49 to $10,000.']
+    ])('selects two-line PM tile copy at amount %s', (amount, message) => {
+        loadAccount('DEV_US_LONG_TERM_CYSP', amount);
+        const { container } = render(<BodyContent />);
+        const messageContent = container.querySelector('.cysp__message > span');
+        expect(messageContent.querySelectorAll('br')).toHaveLength(1);
+        expect(messageContent.firstChild.textContent).toBe(message);
+        expect(messageContent.lastChild.textContent).toBe('$0 due today. No late fees.');
+    });
+
+    test('uses the same qualifying PM copy for single, mixed, and nonzero APR offers', () => {
+        loadAccount('DEV_US_LONG_TERM_CYSP', 600);
+        const view = mockServerData.views.find(item => item.offers);
+        view.offers = [view.offers[0]];
+        const { container, rerender } = render(<BodyContent />);
+        expect(container.querySelector('.cysp__message')).toHaveTextContent(
+            'As low as $113.00/mo or 0% APR up to 6mo.'
+        );
+        view.offers[0].meta.apr = '9.99';
+        rerender(<BodyContent />);
+        expect(container.querySelector('.cysp__message')).toHaveTextContent(
+            'As low as $113.00/mo or 0% APR up to 6mo.'
+        );
+        view.offers.push({
+            ...view.offers[0],
+            meta: { ...view.offers[0].meta, apr: '0', total_payments: '12', periodicPayment: '$50.00' }
+        });
+        rerender(<BodyContent />);
+        expect(container.querySelector('.cysp__message')).toHaveTextContent('As low as $50.00/mo or 0% APR up to 6mo.');
+    });
+
+    test('updates expanded tiles when the amount response changes, using $250 examples rather than nonqualifying offers', async () => {
+        const { getByRole, container, rerender } = render(<BodyContent />);
+        fireEvent.click(getByRole('button', { name: 'Pay Monthly' }));
+        expect(container.querySelectorAll('.offer__container')).toHaveLength(3);
+
+        loadAccount('DEV_US_MULTI_CYSP', 10000.01);
+        rerender(<BodyContent />);
+        expect(getByRole('button', { name: 'Pay Monthly' })).toHaveAttribute('aria-expanded', 'true');
+        expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument();
+        expect(container.querySelectorAll('.cysp__message')[1]).toHaveTextContent(
+            'Available for purchases of $49 to $10,000.'
+        );
+        await act(async () => {
+            await Promise.resolve();
+        });
+        expect(await within(getByRole('region', { name: 'Pay Monthly' })).findAllByRole('heading')).toHaveLength(2);
+        expect(container.querySelector('[aria-busy="true"]')).not.toBeInTheDocument();
+    });
+
+    test.each([undefined, 48.99, 10000.01])(
+        'fetches example plans at $250 for amount %s without changing the merchant amount',
+        async amount => {
+            loadAccount('DEV_US_MULTI_CYSP', amount);
+            const originalViews = mockServerData.views;
+            const { getByRole, getByText } = render(<BodyContent />);
+            expect(getContent).not.toHaveBeenCalled();
+            await act(async () => {
+                fireEvent.click(getByRole('button', { name: 'Pay Monthly' }));
+            });
+            expect(getByText('Example plans for a purchase of $250.')).toBeInTheDocument();
+            const region = getByRole('region', { name: 'Pay Monthly' });
+            expect(await within(region).findAllByRole('heading')).toHaveLength(2);
+            expect(within(region).getByRole('heading', { name: /47.08.*6 months/ })).toBeInTheDocument();
+            expect(within(region).getByRole('heading', { name: /26.25.*12 months/ })).toBeInTheDocument();
+            expect(region).not.toHaveTextContent('[object Set]');
+            expect(getContent).toHaveBeenCalledWith(
+                expect.objectContaining({ amount: 250, payerId: 'DEV_US_MULTI_CYSP', deviceID: expect.any(String) })
+            );
+            expect(mockXProps.amount).toBe(amount);
+            expect(mockServerData.views).toBe(originalViews);
+        }
+    );
+
+    test('renders qualifying plans at $150 without an example request', () => {
+        loadAccount('DEV_US_MULTI_CYSP', 150);
+        const { getByRole, queryByText } = render(<BodyContent />);
+        fireEvent.click(getByRole('button', { name: 'Pay Monthly' }));
+        const region = getByRole('region', { name: 'Pay Monthly' });
+        expect(within(region).getAllByRole('heading')).toHaveLength(2);
+        expect(within(region).getByRole('heading', { name: /15.75.*12 months/ })).toBeInTheDocument();
+        expect(queryByText('Example plans for a purchase of $250.')).not.toBeInTheDocument();
+        expect(getContent).not.toHaveBeenCalled();
+    });
+
+    test.each(['request failed', 'missing qualifying offers'])(
+        'shows an explicit example-plans error when %s',
+        async failure => {
+            loadAccount('DEV_US_LONG_TERM_CYSP');
+            mockXProps.onError = jest.fn();
+            if (failure === 'request failed') {
+                getContent.mockRejectedValue(new Error('Network failed'));
+            } else {
+                getContent.mockResolvedValue({ views: [] });
+            }
+            const { getByRole, findByRole } = render(<BodyContent />);
+            await act(async () => {
+                fireEvent.click(getByRole('button', { name: 'Pay Monthly' }));
+            });
+            await act(async () => {
+                await Promise.resolve();
+            });
+            expect(await findByRole('alert')).toHaveTextContent(
+                'Unable to load example plans. Please try again later.'
+            );
+            expect(mockXProps.onError).toHaveBeenCalledWith({
+                message: 'Failed to fetch example Pay Monthly offers'
+            });
+        }
+    );
+
+    test('ignores a stale example response after switching to a qualifying amount', async () => {
+        loadAccount('DEV_US_MULTI_CYSP');
+        let resolveExample;
+        const pending = new Promise(resolve => {
+            resolveExample = resolve;
+        });
+        getContent.mockReturnValue(pending);
+        const { getByRole, queryByText, rerender } = render(<BodyContent />);
+        fireEvent.click(getByRole('button', { name: 'Pay Monthly' }));
+        loadAccount('DEV_US_MULTI_CYSP', 600);
+        rerender(<BodyContent />);
+        await act(async () => {
+            resolveExample(getAccountData('DEV_US_MULTI_CYSP', 250));
+            await pending;
+        });
+        const region = getByRole('region', { name: 'Pay Monthly' });
+        expect(within(region).getAllByRole('heading')).toHaveLength(3);
+        expect(within(region).getByRole('heading', { name: /113.00.*6 months/ })).toBeInTheDocument();
+        expect(queryByText('Example plans for a purchase of $250.')).not.toBeInTheDocument();
+    });
+
+    test('uses the lowest payment rather than the longest term and renders server installment amounts', () => {
+        const monthly = mockServerData.views.find(view => view.offers);
+        monthly.offers[0].meta.periodicPayment = '$20.00';
+        monthly.offers[0].meta.apr = '9.99';
+        const shortTerm = mockServerData.views.find(view => view.meta.product === 'PAY_LATER_SHORT_TERM');
+        shortTerm.content.estimatedInstallments = {
+            items: shortTerm.content.donutTimestamps.map((paymentDate, index) => ({
+                payment_date: paymentDate,
+                total_payment: index === 0 ? '$150.03' : '$149.99'
+            }))
+        };
+        const { getByRole, container } = render(<BodyContent />);
+        expect(container.querySelectorAll('.cysp__message')[1]).toHaveTextContent(
+            'As low as $20.00/mo or 0% APR up to 6mo.'
+        );
+        fireEvent.click(getByRole('button', { name: 'Pay in 4' }));
+        const amounts = container.querySelectorAll('.donut__payment_v5');
+        expect(amounts[0]).toHaveTextContent('$150.03');
+        expect(amounts[1]).toHaveTextContent('$149.99');
+        expect(within(getByRole('region', { name: 'Pay in 4' })).getByText('Due today')).toBeInTheDocument();
+    });
+
+    test.each([
+        ['DEV_US_MULTI', undefined, 'Buy now, pay over time'],
+        ['DEV_US_MULTI', 'PAY_LATER_SHORT_TERM', 'Pay in 4 interest-free payments'],
+        ['DEV_US_SHORT_TERM', undefined, 'Pay in 4 interest-free payments']
+    ])('preserves existing views for flagged %s without CYSP content and offer %s', (account, offer, headline) => {
+        loadLiveAccount(account, 600);
+        mockXProps.offer = offer;
+        const { getByRole, queryByRole, container } = render(<BodyContent />);
+        expect(getByRole('heading', { name: headline })).toBeInTheDocument();
+        expect(queryByRole('heading', { name: 'Your Pay Later spending power' })).not.toBeInTheDocument();
+        expect(container.querySelector('.cysp')).not.toBeInTheDocument();
+    });
+
+    test('uses the CYSP content supplied by the server', () => {
+        const { content } = mockServerData.views.find(view => view.meta.product === 'CYSP');
+        content.headline = 'Server headline';
+        content.spendingPower.buttonText = 'Server CTA';
+        content.productTiles.payLater[0].header = 'Server product';
+        const { getByRole } = render(<BodyContent />);
+        expect(getByRole('heading', { name: 'Server headline' })).toBeInTheDocument();
+        expect(getByRole('button', { name: 'Server CTA' })).toBeInTheDocument();
+        expect(getByRole('button', { name: 'Server product' })).toBeInTheDocument();
+    });
+
+    test('updates the view when a later response removes or restores CYSP content', () => {
+        const { getByRole, rerender } = render(<BodyContent />);
+        expect(getByRole('heading', { name: 'Your Pay Later spending power' })).toBeInTheDocument();
+
+        loadLiveAccount('DEV_US_MULTI', 600);
+        rerender(<BodyContent />);
+        expect(getByRole('heading', { name: 'Buy now, pay over time' })).toBeInTheDocument();
+
+        loadAccount('DEV_US_MULTI_CYSP', 600);
+        rerender(<BodyContent />);
+        expect(getByRole('heading', { name: 'Your Pay Later spending power' })).toBeInTheDocument();
+    });
+
+    test('preserves unflagged ProductList and explicit product selection', () => {
+        loadAccount('DEV_US_MULTI', 600);
+        const { getByRole, queryByRole, rerender } = render(<BodyContent />);
+        expect(getByRole('heading', { name: 'Buy now, pay over time' })).toBeInTheDocument();
+        expect(queryByRole('button', { name: 'See Your Spending Power' })).not.toBeInTheDocument();
+        mockXProps.offer = 'PAY_LATER_SHORT_TERM';
+        rerender(<BodyContent />);
+        expect(getByRole('heading', { name: 'Pay in 4 interest-free payments' })).toBeInTheDocument();
+    });
+
+    test.each(['channel', 'cta', 'feature'])('preserves checkout when identified by %s', checkoutType => {
+        loadLiveAccount('DEV_US_SHORT_TERM', 600);
+        if (checkoutType === 'channel') mockXProps.channel = 'CHECKOUT';
+        if (checkoutType === 'cta') mockServerData.views[0].content.cta = {};
+        if (checkoutType === 'feature') mockXProps.features = ['new-checkout-design'];
+        const { getByRole, queryByRole } = render(<BodyContent />);
+        expect(getByRole('heading', { name: 'Pay in 4 interest-free payments' })).toBeInTheDocument();
+        expect(queryByRole('button', { name: 'See Your Spending Power' })).not.toBeInTheDocument();
+    });
+
+    test('does not redirect other countries to the US view', () => {
+        loadAccount('DEV_US_SHORT_TERM', 600);
+        mockServerData.country = 'GB';
+        mockServerData.views[0].meta.prequalExperience = 'true';
+        const { queryByRole } = render(<BodyContent />);
+        expect(queryByRole('heading', { name: 'Your Pay Later spending power' })).not.toBeInTheDocument();
+    });
+
+    test('opens Spending Power with the current amount and payer', () => {
+        const { getByRole } = render(<BodyContent />);
+        fireEvent.click(getByRole('button', { name: 'See Your Spending Power' }));
+        expect(openPrequalification).toHaveBeenCalledWith({
+            amount: 600,
+            payerId: 'DEV_US_MULTI_CYSP',
+            offer: undefined
+        });
+        expect(mockXProps.onClick).toHaveBeenCalledWith({ linkName: 'Check Spending Power' });
+    });
+});
