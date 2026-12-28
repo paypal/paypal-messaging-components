@@ -11,6 +11,7 @@ import { hasOnlyZeroAprOffers } from './offers';
 import styles from './styles.scss';
 
 const SHORT_TERM = 'PAY_LATER_SHORT_TERM';
+const DISCLOSURE_PRODUCTS = [SHORT_TERM, 'PAY_LATER_LONG_TERM'];
 
 const getTileMessage = (body, { meta, offers = [] }, zeroAprMessage) => {
     if (typeof body === 'string') {
@@ -112,6 +113,15 @@ export const CYSP = ({
     use5Dot1Design
 }) => {
     const { views } = useServerData();
+    const availableTiles = productTiles.payLater
+        .map(tile => ({
+            tile,
+            view: views.find(productView => productView.meta.product === tile.viewName.toUpperCase())
+        }))
+        .filter(({ view }) => view);
+    const visibleDisclosures = disclosure.filter((paragraph, index) =>
+        availableTiles.some(({ view }) => view.meta.product === DISCLOSURE_PRODUCTS[index])
+    );
 
     return (
         <Fragment>
@@ -119,35 +129,30 @@ export const CYSP = ({
             <div className="cysp">
                 <SpendingPowerCard content={spendingPower} hideHeadline />
                 <div className="cysp__tiles">
-                    {productTiles.payLater.map(tile => {
-                        const view = views.find(
-                            productView => productView.meta.product === tile.viewName.toUpperCase()
-                        );
-                        return (
-                            view && (
-                                <ProductAccordion
-                                    key={tile.viewName}
-                                    header={tile.header}
-                                    body={tile.body}
-                                    view={view}
-                                    examplePlans={examplePlans}
-                                    monthlyOffer={monthlyOffer}
-                                    paymentSchedule={paymentSchedule}
-                                    use5Dot1Design={use5Dot1Design}
-                                />
-                            )
-                        );
-                    })}
-                </div>
-                <section className="cysp__terms" aria-labelledby="cysp-terms">
-                    <h3 id="cysp-terms">{disclosureHeadline}</h3>
-                    {disclosure.map((paragraph, index) => (
-                        // eslint-disable-next-line react/no-array-index-key
-                        <p key={index}>
-                            <InlineLinks text={paragraph} />
-                        </p>
+                    {availableTiles.map(({ tile, view }) => (
+                        <ProductAccordion
+                            key={tile.viewName}
+                            header={tile.header}
+                            body={tile.body}
+                            view={view}
+                            examplePlans={examplePlans}
+                            monthlyOffer={monthlyOffer}
+                            paymentSchedule={paymentSchedule}
+                            use5Dot1Design={use5Dot1Design}
+                        />
                     ))}
-                </section>
+                </div>
+                {!!visibleDisclosures.length && (
+                    <section className="cysp__terms" aria-labelledby="cysp-terms">
+                        <h3 id="cysp-terms">{disclosureHeadline}</h3>
+                        {visibleDisclosures.map((paragraph, index) => (
+                            // eslint-disable-next-line react/no-array-index-key
+                            <p key={index}>
+                                <InlineLinks text={paragraph} />
+                            </p>
+                        ))}
+                    </section>
+                )}
             </div>
         </Fragment>
     );

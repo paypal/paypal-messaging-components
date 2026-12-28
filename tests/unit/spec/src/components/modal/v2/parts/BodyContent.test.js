@@ -229,6 +229,41 @@ describe('CYSP upstream experience', () => {
         });
     });
 
+    test.each([
+        ['DEV_US_SHORT_TERM_CYSP', 'Pay in 4', 'Pay Monthly', 'Pay in 4 is available'],
+        ['DEV_US_LONG_TERM_CYSP', 'Pay Monthly', 'Pay in 4', 'Pay Monthly is subject']
+    ])('renders only the disclosure for the available product in %s', (account, shown, omitted, disclosure) => {
+        loadAccount(account, 15);
+        const { getByRole, queryByRole } = render(<BodyContent />);
+        expect(getByRole('button', { name: shown })).toBeInTheDocument();
+        expect(queryByRole('button', { name: omitted })).not.toBeInTheDocument();
+        const paragraphs = getByRole('heading', { name: 'Terms' }).parentElement.querySelectorAll('p');
+        expect(paragraphs).toHaveLength(1);
+        expect(paragraphs[0]).toHaveTextContent(disclosure);
+        expect(
+            within(paragraphs[0]).getByRole('link', { name: 'Find more disclosures, opens new tab.' })
+        ).toBeInTheDocument();
+    });
+
+    test('only shows disclosures for rendered tiles even when both product views are available', () => {
+        const { content } = mockServerData.views.find(view => view.meta.product === 'CYSP');
+        content.productTiles.payLater = content.productTiles.payLater.filter(
+            tile => tile.viewName.toUpperCase() === 'PAY_LATER_LONG_TERM'
+        );
+        const { getByRole, queryByRole } = render(<BodyContent />);
+        expect(queryByRole('button', { name: 'Pay in 4' })).not.toBeInTheDocument();
+        expect(getByRole('button', { name: 'Pay Monthly' })).toBeInTheDocument();
+        const paragraphs = getByRole('heading', { name: 'Terms' }).parentElement.querySelectorAll('p');
+        expect(paragraphs).toHaveLength(1);
+        expect(paragraphs[0]).toHaveTextContent('Pay Monthly is subject');
+    });
+
+    test('hides Terms when no product tiles are rendered', () => {
+        mockServerData.views.find(view => view.meta.product === 'CYSP').content.productTiles.payLater = [];
+        const { queryByRole } = render(<BodyContent />);
+        expect(queryByRole('heading', { name: 'Terms' })).not.toBeInTheDocument();
+    });
+
     test.each([undefined, null, ''])('shows ordinal payment labels for a missing amount %s', amount => {
         loadAccount('DEV_US_SHORT_TERM_CYSP', amount);
         const { getByRole } = render(<BodyContent />);
