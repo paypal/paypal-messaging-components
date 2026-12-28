@@ -152,13 +152,13 @@ export default {
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 30,
+                amount: 10,
                 template: '/prequalification/short_term_q.json',
                 templateV2: 'short_term_q.json',
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 1500.01,
+                amount: 2000.01,
                 template: 'short_term_nq.json',
                 product: OFFER.PAY_LATER_SHORT_TERM
             }
@@ -169,8 +169,8 @@ export default {
                     totalPayments: 4,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 30,
-                    maxAmount: 1500
+                    minAmount: 10,
+                    maxAmount: 2000
                 }
             ]
         }
@@ -2120,12 +2120,12 @@ export default {
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 30,
+                amount: 10,
                 template: '/prequalification/short_term_q.json',
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 1500.01,
+                amount: 2000.01,
                 template: '/prequalification/long_term_multi_gtz.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             },
@@ -2141,8 +2141,8 @@ export default {
                     totalPayments: 4,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 30,
-                    maxAmount: 1500
+                    minAmount: 10,
+                    maxAmount: 2000
                 }
             ],
             [OFFER.PAY_LATER_LONG_TERM]: [
@@ -2274,12 +2274,12 @@ export default {
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 30,
+                amount: 10,
                 template: 'short_term_q.json',
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 1500.01,
+                amount: 2000.01,
                 template: '/prequalification/long_term_multi_eqz.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             },
@@ -2295,8 +2295,8 @@ export default {
                     totalPayments: 4,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 30,
-                    maxAmount: 1500
+                    minAmount: 10,
+                    maxAmount: 2000
                 }
             ],
             [OFFER.PAY_LATER_LONG_TERM]: [
@@ -2428,12 +2428,12 @@ export default {
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 30,
+                amount: 10,
                 template: 'short_term_q.json',
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 1500.01,
+                amount: 2000.01,
                 template: '/prequalification/long_term_multi_eqz_mixed.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             },
@@ -2449,8 +2449,8 @@ export default {
                     totalPayments: 4,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 30,
-                    maxAmount: 1500
+                    minAmount: 10,
+                    maxAmount: 2000
                 }
             ],
             [OFFER.PAY_LATER_LONG_TERM]: [

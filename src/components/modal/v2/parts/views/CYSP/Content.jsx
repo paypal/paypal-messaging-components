@@ -76,7 +76,7 @@ const ProductAccordion = ({ header, body, view, examplePlans, monthlyOffer, paym
                             qualifying={meta.qualifying}
                             firstTimestamp={paymentSchedule.firstTimestamp}
                             paymentLabels={
-                                amount === undefined || amount === null || amount === ''
+                                meta.qualifying !== 'true' || amount === undefined || amount === null || amount === ''
                                     ? paymentSchedule.paymentLabels
                                     : undefined
                             }

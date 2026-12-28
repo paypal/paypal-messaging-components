@@ -154,6 +154,7 @@ describe('CYSP upstream experience', () => {
                 expect(offer.querySelector('.cysp-offer__details')).toHaveTextContent('APR* 0%');
                 expect(offer.querySelector('.cysp-offer__details')).not.toHaveTextContent(/interest|•/i);
                 expect(offer.querySelector('.cysp-offer__total-label')).toHaveTextContent('Total');
+                expect(offer.querySelector('.cysp-offer__total-label').tagName).toBe('SPAN');
                 expect(offer.querySelector('.cysp-offer__total')).toHaveTextContent(/\$[\d,.]+/);
             });
             expect(container.querySelector('.cysp__apr-disclaimer')).toHaveTextContent(
@@ -243,14 +244,41 @@ describe('CYSP upstream experience', () => {
         expect(within(schedule).getByText('2 weeks')).toBeInTheDocument();
     });
 
-    test('keeps nonqualifying supplied amounts distinct from missing amounts', () => {
-        loadAccount('DEV_US_SHORT_TERM_CYSP', 1);
+    test.each([0, '0', 9.99, 2000.01])('shows ordinal payment labels for nonqualifying amount %s', amount => {
+        loadAccount('DEV_US_SHORT_TERM_CYSP', amount);
         const { getByRole } = render(<BodyContent />);
         fireEvent.click(getByRole('button', { name: 'Pay in 4' }));
         const schedule = getByRole('region', { name: 'Pay in 4' });
-        expect(schedule.querySelectorAll('.donut__payment_v5')).toHaveLength(0);
+        expect([...schedule.querySelectorAll('.donut__payment_v5')].map(element => element.textContent)).toEqual([
+            '1st',
+            '2nd',
+            '3rd',
+            '4th'
+        ]);
         expect(within(schedule).getByText('Due today')).toBeInTheDocument();
     });
+
+    test.each(['DEV_US_MULTI_CYSP', 'DEV_US_MULTI_RB_CYSP', 'DEV_US_MULTI_RB_MIXED_CYSP'])(
+        '%s shows Pay in 4 payments when Pay Monthly is nonqualifying',
+        account => {
+            loadAccount(account, 15);
+            const { getByRole, container } = render(<BodyContent />);
+            expect(container.querySelectorAll('.cysp__message')[0]).toHaveTextContent(
+                '4 payments of $3.75, starting today.'
+            );
+            expect(container.querySelectorAll('.cysp__message')[1]).toHaveTextContent(
+                'Available for purchases of $49 to $10,000.'
+            );
+            fireEvent.click(getByRole('button', { name: 'Pay in 4' }));
+            const schedule = getByRole('region', { name: 'Pay in 4' });
+            expect([...schedule.querySelectorAll('.donut__payment_v5')].map(element => element.textContent)).toEqual([
+                '$3.75',
+                '$3.75',
+                '$3.75',
+                '$3.75'
+            ]);
+        }
+    );
 
     test.each(Object.keys(usAccounts).filter(account => account.endsWith('_CYSP')))(
         '%s routes to CYSP and shows only available products',
@@ -268,10 +296,10 @@ describe('CYSP upstream experience', () => {
 
     test.each([
         [undefined, 'Available for purchases of $10 to $2,000.'],
-        [29.99, 'Available for purchases of $10 to $2,000.'],
-        [30, '4 payments of $7.50, starting today.'],
-        [1500, '4 payments of $375.00, starting today.'],
-        [1500.01, 'Available for purchases of $10 to $2,000.']
+        [9.99, 'Available for purchases of $10 to $2,000.'],
+        [10, '4 payments of $2.50, starting today.'],
+        [2000, '4 payments of $500.00, starting today.'],
+        [2000.01, 'Available for purchases of $10 to $2,000.']
     ])('selects two-line Pi4 tile copy at amount %s', (amount, message) => {
         loadAccount('DEV_US_SHORT_TERM_CYSP', amount);
         const { container } = render(<BodyContent />);

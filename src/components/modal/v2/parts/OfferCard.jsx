@@ -31,7 +31,7 @@ const OfferCard = ({
                     // eslint-disable-next-line react/no-danger
                     dangerouslySetInnerHTML={{ __html: offerHeaderField }}
                 />
-                <strong className="cysp-offer__total-label">{termsLabel?.total}</strong>
+                <span className="cysp-offer__total-label">{termsLabel?.total}</span>
                 <div className="cysp-offer__details">
                     <span
                         // eslint-disable-next-line react/no-danger
