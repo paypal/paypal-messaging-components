@@ -29,7 +29,6 @@ export const ShortTerm = ({
         cta,
         offerTerms,
         spendingPower,
-        cashbackOffer,
         spendingPowerSection,
         autopayMethodSection
     },
@@ -236,15 +235,6 @@ export const ShortTerm = ({
             <div className="content__row productLink">
                 <div className="productLink__container">{renderProductListLink()}</div>
             </div>
-            {cashbackOffer && (
-                <div
-                    className={`content__row disclosure cashback-offer ${useV5Design === 'true' ? 'v5Design' : ''} ${
-                        useDarkMode ? 'darkMode' : ''
-                    } ${countryClassName}`}
-                >
-                    <InlineLinks text={cashbackOffer} />
-                </div>
-            )}
             <div className="content__row">{renderCheckoutCtaButton()}</div>
         </Fragment>
     );
