@@ -101,6 +101,12 @@ module.exports = (env = {}) => {
         }
     })();
 
+    // Babel's injected imports make these CommonJS modules incompatible with Webpack 4's ES module wrappers.
+    const babelLoader = LIBRARY_DEV_CONFIG.module.rules.find(rule => rule.loader?.includes('babel-loader'));
+    babelLoader.exclude = [
+        babelLoader.exclude,
+        /[\\/]node_modules[\\/](async-function|async-generator-function)[\\/]index\.js$/
+    ];
     LIBRARY_DEV_CONFIG.devServer = WEBPACK_DEV_SERVER_CONFIG;
 
     const COMPONENTS_DEV_CONFIG = getWebpackConfig({
