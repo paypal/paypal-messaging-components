@@ -133,12 +133,12 @@ export default {
             ]
         }
     },
-    DEV_US_SHORT_TERM_CYSP: {
+    DEV_US_SHORT_TERM_SPENDING_POWER: {
         country: 'US',
         modalViews: [
             {
-                template: 'v2_cysp.json',
-                product: 'CYSP'
+                template: 'v2_spending_power.json',
+                product: 'SPENDING_POWER'
             },
             {
                 template: 'v2_short_term.json',
@@ -2089,13 +2089,13 @@ export default {
             ]
         }
     },
-    // CYSP long term accounts
-    DEV_US_MULTI_CYSP: {
+    // SPENDING_POWER long term accounts
+    DEV_US_MULTI_SPENDING_POWER: {
         country: 'US',
         modalViews: [
             {
-                template: 'v2_cysp.json',
-                product: 'CYSP'
+                template: 'v2_spending_power.json',
+                product: 'SPENDING_POWER'
             },
             {
                 template: 'v2_short_term.json',
@@ -2177,12 +2177,12 @@ export default {
             ]
         }
     },
-    DEV_US_LONG_TERM_CYSP: {
+    DEV_US_LONG_TERM_SPENDING_POWER: {
         country: 'US',
         modalViews: [
             {
-                template: 'v2_cysp.json',
-                product: 'CYSP'
+                template: 'v2_spending_power.json',
+                product: 'SPENDING_POWER'
             },
             {
                 template: 'v2_long_term.json',
@@ -2245,12 +2245,12 @@ export default {
             ]
         }
     },
-    DEV_US_MULTI_RB_CYSP: {
+    DEV_US_MULTI_RB_SPENDING_POWER: {
         country: 'US',
         modalViews: [
             {
-                template: 'v2_cysp.json',
-                product: 'CYSP'
+                template: 'v2_spending_power.json',
+                product: 'SPENDING_POWER'
             },
             {
                 template: 'v2_short_term.json',
@@ -2331,12 +2331,12 @@ export default {
             ]
         }
     },
-    DEV_US_LONG_TERM_RB_CYSP: {
+    DEV_US_LONG_TERM_RB_SPENDING_POWER: {
         country: 'US',
         modalViews: [
             {
-                template: 'v2_cysp.json',
-                product: 'CYSP'
+                template: 'v2_spending_power.json',
+                product: 'SPENDING_POWER'
             },
             {
                 template: 'v2_long_term_rb.json',
@@ -2399,12 +2399,12 @@ export default {
             ]
         }
     },
-    DEV_US_MULTI_RB_MIXED_CYSP: {
+    DEV_US_MULTI_RB_MIXED_SPENDING_POWER: {
         country: 'US',
         modalViews: [
             {
-                template: 'v2_cysp.json',
-                product: 'CYSP'
+                template: 'v2_spending_power.json',
+                product: 'SPENDING_POWER'
             },
             {
                 template: 'v2_short_term.json',
@@ -2485,12 +2485,12 @@ export default {
             ]
         }
     },
-    DEV_US_LONG_TERM_RB_MIXED_CYSP: {
+    DEV_US_LONG_TERM_RB_MIXED_SPENDING_POWER: {
         country: 'US',
         modalViews: [
             {
-                template: 'v2_cysp.json',
-                product: 'CYSP'
+                template: 'v2_spending_power.json',
+                product: 'SPENDING_POWER'
             },
             {
                 template: 'v2_long_term_rb.json',

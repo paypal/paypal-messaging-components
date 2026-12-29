@@ -35,7 +35,7 @@ export const DEV_US_SHORT_TERM = {
     ]
 };
 
-export const DEV_US_SHORT_TERM_CYSP = {
+export const DEV_US_SHORT_TERM_SPENDING_POWER = {
     testFileName: 'shortTerm',
     country: 'US',
     description: 'US merchant eligible for short term only',

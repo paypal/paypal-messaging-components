@@ -14,7 +14,7 @@ import {
     isLander
 } from '../lib';
 import Header from './Header';
-import { LongTerm, ShortTerm, NoInterest, ProductList, PayIn1, CYSP } from './views';
+import { LongTerm, ShortTerm, NoInterest, ProductList, PayIn1, SPENDING_POWER } from './views';
 import CheckoutHeader from './CheckoutHeader';
 import Disclosure from './Disclosure';
 
@@ -25,7 +25,7 @@ const VIEW_IDS = {
     PAY_LATER_PAY_IN_1: 'PAY_LATER_PAY_IN_1',
     PAY_LATER_SHORT_TERM: 'PAY_LATER_SHORT_TERM',
     PRODUCT_LIST: 'PRODUCT_LIST',
-    CYSP: 'CYSP'
+    SPENDING_POWER: 'SPENDING_POWER'
 };
 
 const BodyContent = () => {
@@ -41,11 +41,14 @@ const BodyContent = () => {
     const hasPayLater = views.some(view =>
         [VIEW_IDS.PAY_LATER_SHORT_TERM, VIEW_IDS.PAY_LATER_LONG_TERM].includes(view.meta.product)
     );
-    const useCYSP =
-        country === 'US' && !isCheckout && hasPayLater && views.some(view => view.meta.product === VIEW_IDS.CYSP);
+    const isSpendingPower =
+        country === 'US' &&
+        !isCheckout &&
+        hasPayLater &&
+        views.some(view => view.meta.product === VIEW_IDS.SPENDING_POWER);
     const primaryViewName = useMemo(() => {
-        if (useCYSP) {
-            return VIEW_IDS.CYSP;
+        if (isSpendingPower) {
+            return VIEW_IDS.SPENDING_POWER;
         }
         if (offer) {
             const viewName = views.find(view => view.meta.product === offer)?.meta.product;
@@ -58,7 +61,7 @@ const BodyContent = () => {
         let defaultViewName;
 
         const productViews = views.filter(
-            view => ![VIEW_IDS.PRODUCT_LIST, VIEW_IDS.CYSP].includes(view?.meta?.product)
+            view => ![VIEW_IDS.PRODUCT_LIST, VIEW_IDS.SPENDING_POWER].includes(view?.meta?.product)
         );
         const hasProductList = views.find(view => view?.meta?.product === VIEW_IDS.PRODUCT_LIST);
         if (productViews?.length === 1) {
@@ -70,10 +73,11 @@ const BodyContent = () => {
         }
 
         return defaultViewName;
-    }, [offer, useCYSP, ...views.map(view => view?.meta?.product)]);
+    }, [offer, isSpendingPower, ...views.map(view => view?.meta?.product)]);
 
     const [selectedViewName, setViewName] = useState(primaryViewName);
-    const viewName = selectedViewName === VIEW_IDS.CYSP && !useCYSP ? primaryViewName : selectedViewName;
+    const viewName =
+        selectedViewName === VIEW_IDS.SPENDING_POWER && !isSpendingPower ? primaryViewName : selectedViewName;
     const content = useContent(viewName);
     const productMeta = useProductMeta(viewName);
 
@@ -118,7 +122,7 @@ const BodyContent = () => {
     useDidUpdateEffect(() => {
         // Update view when offer param dynamically changed
         setViewName(primaryViewName ?? viewName);
-    }, [offer, useCYSP]);
+    }, [offer, isSpendingPower]);
 
     useEffect(() => {
         // Reset back to the primary view after closing the modal
@@ -129,7 +133,7 @@ const BodyContent = () => {
 
     // Add views to viewComponents object where the keys are the product name and the values are the view component
     const viewComponents = {
-        [VIEW_IDS.CYSP]: <CYSP content={content} use5Dot1Design={use5Dot1Design} />,
+        [VIEW_IDS.SPENDING_POWER]: <SPENDING_POWER content={content} use5Dot1Design={use5Dot1Design} />,
         [VIEW_IDS.PAYPAL_CREDIT_NO_INTEREST]: (
             <NoInterest content={content} openProductList={openProductList} use5Dot1Design={use5Dot1Design} />
         ),

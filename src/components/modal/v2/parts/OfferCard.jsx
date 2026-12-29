@@ -24,15 +24,16 @@ const OfferCard = ({
 
     if (compact) {
         const allZeroApr = compactZeroAprLabel !== undefined;
+        const totalInterest = meta?.formattedTotalInterest === '$0.00' ? '$0' : meta?.formattedTotalInterest;
         return (
-            <div className="offer__container cysp-offer">
+            <div className="offer__container spending_power-offer">
                 <h3
-                    className="cysp-offer__header"
+                    className="spending_power-offer__header"
                     // eslint-disable-next-line react/no-danger
                     dangerouslySetInnerHTML={{ __html: offerHeaderField }}
                 />
-                <span className="cysp-offer__total-label">{termsLabel?.total}</span>
-                <div className="cysp-offer__details">
+                <span className="spending_power-offer__total-label">{termsLabel?.total}</span>
+                <div className="spending_power-offer__details">
                     <span
                         // eslint-disable-next-line react/no-danger
                         dangerouslySetInnerHTML={{ __html: allZeroApr ? compactZeroAprLabel : aprFieldTitle }}
@@ -41,12 +42,12 @@ const OfferCard = ({
                     {!allZeroApr && (
                         <span>
                             {' '}
-                            <span aria-hidden="true">•</span> {addCurrencySuffix(meta?.formattedTotalInterest)}{' '}
-                            <span className="cysp-offer__interest-label">{termsLabel?.totalInterest}</span>
+                            <span aria-hidden="true">•</span> {addCurrencySuffix(totalInterest)}{' '}
+                            <span className="spending_power-offer__interest-label">{termsLabel?.totalInterest}</span>
                         </span>
                     )}
                 </div>
-                <strong className="cysp-offer__total">{addCurrencySuffix(meta?.formattedTotalCost)}</strong>
+                <strong className="spending_power-offer__total">{addCurrencySuffix(meta?.formattedTotalCost)}</strong>
             </div>
         );
     }

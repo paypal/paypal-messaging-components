@@ -61,7 +61,7 @@ const MonthlyPlans = ({ view, examplePlans, zeroAprLabel, use5Dot1Design }) => {
 
     return (
         <Fragment>
-            {needsExample && <p className="cysp__example-label">{examplePlans.label}</p>}
+            {needsExample && <p className="spending_power__example-label">{examplePlans.label}</p>}
             <div role="status" className="sr-only">
                 {isLoading ? examplePlans.loadingLabel : ''}
             </div>
@@ -81,7 +81,7 @@ const MonthlyPlans = ({ view, examplePlans, zeroAprLabel, use5Dot1Design }) => {
                         compactZeroAprLabel={allZeroApr ? zeroAprLabel : undefined}
                     />
                     {!isLoading && (
-                        <p className="cysp__apr-disclaimer">
+                        <p className="spending_power__apr-disclaimer">
                             <InlineLinks text={Array.from(new Set(disclaimers)).join(' ')} />
                         </p>
                     )}

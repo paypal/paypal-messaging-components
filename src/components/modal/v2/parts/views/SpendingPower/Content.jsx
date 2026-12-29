@@ -11,7 +11,6 @@ import { hasOnlyZeroAprOffers } from './offers';
 import styles from './styles.scss';
 
 const SHORT_TERM = 'PAY_LATER_SHORT_TERM';
-const DISCLOSURE_PRODUCTS = [SHORT_TERM, 'PAY_LATER_LONG_TERM'];
 
 const getTileMessage = (body, { meta, offers = [] }, zeroAprMessage) => {
     if (typeof body === 'string') {
@@ -45,15 +44,15 @@ const ProductAccordion = ({ header, body, view, examplePlans, monthlyOffer, paym
     const { amount } = useXProps();
     const { meta, content } = view;
     const isShortTerm = meta.product === SHORT_TERM;
-    const panelId = `cysp-${meta.product}`;
+    const panelId = `spending_power-${meta.product}`;
 
     return (
-        <section className={`cysp__tile ${expanded ? 'cysp__tile--open' : ''}`}>
-            <h3 className="cysp__tile-heading">
+        <section className={`spending_power__tile ${expanded ? 'spending_power__tile--open' : ''}`}>
+            <h3 className="spending_power__tile-heading">
                 <button
                     type="button"
                     id={`${panelId}-button`}
-                    className="cysp__toggle"
+                    className="spending_power__toggle"
                     aria-expanded={expanded}
                     aria-controls={panelId}
                     onClick={() => setExpanded(!expanded)}
@@ -64,12 +63,12 @@ const ProductAccordion = ({ header, body, view, examplePlans, monthlyOffer, paym
                     </span>
                 </button>
             </h3>
-            <p className="cysp__message">
+            <p className="spending_power__message">
                 <InlineLinks text={getTileMessage(body, view, monthlyOffer.zeroAprMessage)} />
             </p>
             <div id={panelId} role="region" aria-labelledby={`${panelId}-button`} hidden={!expanded}>
                 {expanded && isShortTerm && (
-                    <div className="cysp__schedule">
+                    <div className="spending_power__schedule">
                         <PaymentSchedule
                             estimatedInstallments={content.estimatedInstallments}
                             donutTimestamps={content.donutTimestamps}
@@ -100,7 +99,7 @@ const ProductAccordion = ({ header, body, view, examplePlans, monthlyOffer, paym
     );
 };
 
-export const CYSP = ({
+export const SPENDING_POWER = ({
     content: {
         disclosureHeadline,
         disclosure,
@@ -119,16 +118,21 @@ export const CYSP = ({
             view: views.find(productView => productView.meta.product === tile.viewName.toUpperCase())
         }))
         .filter(({ view }) => view);
-    const visibleDisclosures = disclosure.filter((paragraph, index) =>
-        availableTiles.some(({ view }) => view.meta.product === DISCLOSURE_PRODUCTS[index])
-    );
+    const visibleDisclosures = availableTiles.map(({ view }) => {
+        const { product } = view.meta;
+        const paragraph = !Array.isArray(disclosure) && disclosure?.[product];
+        if (!paragraph || (typeof paragraph !== 'string' && !Array.isArray(paragraph)) || paragraph.length === 0) {
+            throw new Error(`Missing product-keyed Spending Power disclosure for ${product}`);
+        }
+        return { product, paragraph };
+    });
 
     return (
         <Fragment>
             <style>{styles._getCss()}</style>
-            <div className="cysp">
+            <div className="spending_power">
                 <SpendingPowerCard content={spendingPower} hideHeadline />
-                <div className="cysp__tiles">
+                <div className="spending_power__tiles">
                     {availableTiles.map(({ tile, view }) => (
                         <ProductAccordion
                             key={tile.viewName}
@@ -143,11 +147,10 @@ export const CYSP = ({
                     ))}
                 </div>
                 {!!visibleDisclosures.length && (
-                    <section className="cysp__terms" aria-labelledby="cysp-terms">
-                        <h3 id="cysp-terms">{disclosureHeadline}</h3>
-                        {visibleDisclosures.map((paragraph, index) => (
-                            // eslint-disable-next-line react/no-array-index-key
-                            <p key={index}>
+                    <section className="spending_power__terms" aria-labelledby="spending_power-terms">
+                        <h3 id="spending_power-terms">{disclosureHeadline}</h3>
+                        {visibleDisclosures.map(({ product, paragraph }) => (
+                            <p key={product}>
                                 <InlineLinks text={paragraph} />
                             </p>
                         ))}

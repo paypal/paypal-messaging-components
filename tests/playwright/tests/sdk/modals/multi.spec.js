@@ -188,15 +188,15 @@ modalTest.describe('Long Term Modals', () => {
 
 modalTest.describe('Short Term Modals', () => {
     modalTest(
-        'CYSP payment schedule colors and alignment without an amount',
+        'SPENDING_POWER payment schedule colors and alignment without an amount',
         async ({ navigatePage, loadModal, page }) => {
-            await navigatePage({ account: 'DEV_US_MULTI_CYSP' });
+            await navigatePage({ account: 'DEV_US_MULTI_SPENDING_POWER' });
             await page.waitForLoadState('load');
             const modalIframeElement = await loadModal();
             const modalIframe = await modalIframeElement.contentFrame();
             await expect(modalIframe.locator('#close-btn')).toBeFocused();
             const assertBodyAlignment = async () => {
-                const bounds = await modalIframe.locator('.cysp').evaluate(element => {
+                const bounds = await modalIframe.locator('.spending_power').evaluate(element => {
                     const headline = document.querySelector('#header__headline').getBoundingClientRect();
                     const wrapper = document.querySelector('.content__wrapper').getBoundingClientRect();
                     return {
@@ -205,8 +205,8 @@ modalTest.describe('Short Term Modals', () => {
                         sections: [
                             element,
                             element.querySelector('.spending-power-card'),
-                            element.querySelector('.cysp__tiles'),
-                            element.querySelector('.cysp__terms')
+                            element.querySelector('.spending_power__tiles'),
+                            element.querySelector('.spending_power__terms')
                         ].map(section => {
                             const rect = section.getBoundingClientRect();
                             return { left: rect.left, right: rect.right };
@@ -226,7 +226,7 @@ modalTest.describe('Short Term Modals', () => {
             await toggle.click();
             await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 
-            const schedule = modalIframe.locator('.cysp__schedule');
+            const schedule = modalIframe.locator('.spending_power__schedule');
             await expect(schedule.getByText('Due today')).toHaveCSS('color', 'rgb(104, 106, 109)');
             const markers = await schedule.locator('.donut__single_payment').evaluateAll(elements =>
                 elements.map(element => {
@@ -265,15 +265,15 @@ modalTest.describe('Short Term Modals', () => {
             expect(await schedule.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
 
             await modalIframe.getByRole('button', { name: 'Pay Monthly' }).click();
-            const offers = modalIframe.locator('.cysp-offer');
+            const offers = modalIframe.locator('.spending_power-offer');
             await expect(offers.first()).toBeVisible();
             await assertBodyAlignment();
             const measurements = await offers.evaluateAll(elements =>
                 elements.map(offer => {
-                    const header = offer.querySelector('.cysp-offer__header').getBoundingClientRect();
-                    const label = offer.querySelector('.cysp-offer__total-label').getBoundingClientRect();
-                    const details = offer.querySelector('.cysp-offer__details').getBoundingClientRect();
-                    const total = offer.querySelector('.cysp-offer__total').getBoundingClientRect();
+                    const header = offer.querySelector('.spending_power-offer__header').getBoundingClientRect();
+                    const label = offer.querySelector('.spending_power-offer__total-label').getBoundingClientRect();
+                    const details = offer.querySelector('.spending_power-offer__details').getBoundingClientRect();
+                    const total = offer.querySelector('.spending_power-offer__total').getBoundingClientRect();
                     return {
                         headerTop: header.top,
                         labelTop: label.top,
@@ -333,28 +333,28 @@ modalTest.describe('Short Term Modals', () => {
 });
 
 modalTest.describe('US/DE Product List Modals', () => {
-    modalTest('CYSP shows zero-APR copy and compact plans', async ({ navigatePage, loadModal, page }) => {
-        await navigatePage({ account: 'DEV_US_MULTI_RB_CYSP', amount: 600 });
+    modalTest('SPENDING_POWER shows zero-APR copy and compact plans', async ({ navigatePage, loadModal, page }) => {
+        await navigatePage({ account: 'DEV_US_MULTI_RB_SPENDING_POWER', amount: 600 });
         await page.waitForLoadState('load');
         const modalIframeElement = await loadModal();
         const modalIframe = await modalIframeElement.contentFrame();
         await expect(modalIframe.locator('#close-btn')).toBeFocused();
         await page.waitForLoadState('networkidle');
         const tile = modalIframe
-            .locator('.cysp__tile')
+            .locator('.spending_power__tile')
             .filter({ has: modalIframe.getByRole('button', { name: 'Pay Monthly' }) });
-        const message = tile.locator('.cysp__message');
+        const message = tile.locator('.spending_power__message');
         await expect(message).toHaveText('As low as $25.00/mo at 0%$0 due today. No late fees.');
         await expect(message.locator('br')).toHaveCount(1);
         await tile.getByRole('button', { name: 'Pay Monthly' }).click();
-        const offers = tile.locator('.cysp-offer');
+        const offers = tile.locator('.spending_power-offer');
         await expect(offers).toHaveCount(3);
-        const details = offers.locator('.cysp-offer__details');
+        const details = offers.locator('.spending_power-offer__details');
         await expect(details).toHaveText(['APR* 0%', 'APR* 0%', 'APR* 0%']);
-        await expect(offers.locator('.cysp-offer__interest-label')).toHaveCount(0);
+        await expect(offers.locator('.spending_power-offer__interest-label')).toHaveCount(0);
         const rowsFit = await offers.evaluateAll(elements =>
             elements.every(element =>
-                ['.cysp-offer__header', '.cysp-offer__details'].every(
+                ['.spending_power-offer__header', '.spending_power-offer__details'].every(
                     selector => element.querySelector(selector).getBoundingClientRect().height <= 20
                 )
             )

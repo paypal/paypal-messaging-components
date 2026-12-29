@@ -2,7 +2,7 @@
 @use '../../../styles/globals/mixins';
 @use '../../../styles/globals/variables';
 
-.cysp {
+.spending_power {
     // Match the headline inset after the shared content body's 20px padding.
     width: calc(100% - 4px);
     max-width: 640px;
@@ -122,7 +122,7 @@
         }
     }
 
-    .cysp-offer {
+    .spending_power-offer {
         display: grid;
         grid-template-columns: minmax(0, 1fr) max-content;
         column-gap: 8px;
