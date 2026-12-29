@@ -9,7 +9,9 @@ const OfferCard = ({
     useNewCheckoutDesign,
     useDarkMode,
     offerCountry,
-    language
+    language,
+    compact,
+    compactZeroAprLabel
 }) => {
     const { termsLabel } = content;
     const aprRemoveTrailingZeros = meta?.apr.replace(/\D00$/, '');
@@ -19,6 +21,36 @@ const OfferCard = ({
         if (offerCountry !== 'CA' || !value) return value;
         return language === 'fr-CA' ? value.replace(/\s?\$$/, ' $ CA') : `${value} CAD`;
     };
+
+    if (compact) {
+        const allZeroApr = compactZeroAprLabel !== undefined;
+        const totalInterest = meta?.formattedTotalInterest === '$0.00' ? '$0' : meta?.formattedTotalInterest;
+        return (
+            <div className="offer__container spending_power-offer">
+                <h3
+                    className="spending_power-offer__header"
+                    // eslint-disable-next-line react/no-danger
+                    dangerouslySetInnerHTML={{ __html: offerHeaderField }}
+                />
+                <span className="spending_power-offer__total-label">{termsLabel?.total}</span>
+                <div className="spending_power-offer__details">
+                    <span
+                        // eslint-disable-next-line react/no-danger
+                        dangerouslySetInnerHTML={{ __html: allZeroApr ? compactZeroAprLabel : aprFieldTitle }}
+                    />{' '}
+                    {allZeroApr ? '0' : aprRemoveTrailingZeros}%
+                    {!allZeroApr && (
+                        <span>
+                            {' '}
+                            <span aria-hidden="true">•</span> {addCurrencySuffix(totalInterest)}{' '}
+                            <span className="spending_power-offer__interest-label">{termsLabel?.totalInterest}</span>
+                        </span>
+                    )}
+                </div>
+                <strong className="spending_power-offer__total">{addCurrencySuffix(meta?.formattedTotalCost)}</strong>
+            </div>
+        );
+    }
 
     return (
         <div

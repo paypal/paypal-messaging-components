@@ -133,9 +133,13 @@ export default {
             ]
         }
     },
-    DEV_US_SHORT_TERM_CYSP: {
+    DEV_US_SHORT_TERM_SPENDING_POWER: {
         country: 'US',
         modalViews: [
+            {
+                template: 'v2_spending_power.json',
+                product: 'SPENDING_POWER'
+            },
             {
                 template: 'v2_short_term.json',
                 product: OFFER.PAY_LATER_SHORT_TERM
@@ -148,13 +152,13 @@ export default {
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 30,
+                amount: 10,
                 template: '/prequalification/short_term_q.json',
                 templateV2: 'short_term_q.json',
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 1500.01,
+                amount: 2000.01,
                 template: 'short_term_nq.json',
                 product: OFFER.PAY_LATER_SHORT_TERM
             }
@@ -165,8 +169,8 @@ export default {
                     totalPayments: 4,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 30,
-                    maxAmount: 1500
+                    minAmount: 10,
+                    maxAmount: 2000
                 }
             ]
         }
@@ -2085,21 +2089,17 @@ export default {
             ]
         }
     },
-    // CYSP long term accounts
-    DEV_US_MULTI_CYSP: {
+    // SPENDING_POWER long term accounts
+    DEV_US_MULTI_SPENDING_POWER: {
         country: 'US',
         modalViews: [
             {
-                template: 'v2_product_list.json',
-                product: 'PRODUCT_LIST'
+                template: 'v2_spending_power.json',
+                product: 'SPENDING_POWER'
             },
             {
                 template: 'v2_short_term.json',
                 product: OFFER.PAY_LATER_SHORT_TERM
-            },
-            {
-                template: 'v2_ppc_ni.json',
-                product: OFFER.PAYPAL_CREDIT_NO_INTEREST
             },
             {
                 template: 'v2_long_term.json',
@@ -2120,22 +2120,17 @@ export default {
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 30,
+                amount: 10,
                 template: '/prequalification/short_term_q.json',
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 1500.01,
-                template: 'ppc_ni_q.json',
-                product: OFFER.PAYPAL_CREDIT_NO_INTEREST
-            },
-            {
-                amount: 10000,
+                amount: 2000.01,
                 template: '/prequalification/long_term_multi_gtz.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             },
             {
-                amount: 20000.01,
+                amount: 10000.01,
                 template: 'long_term_nq_gtz.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             }
@@ -2146,54 +2141,49 @@ export default {
                     totalPayments: 4,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 30,
-                    maxAmount: 1500
-                }
-            ],
-            [OFFER.PAYPAL_CREDIT_NO_INTEREST]: [
-                {
-                    totalPayments: 6,
-                    apr: 0,
-                    nominalRate: 0,
-                    minAmount: 149,
-                    maxAmount: 9999.99
+                    minAmount: 10,
+                    maxAmount: 2000
                 }
             ],
             [OFFER.PAY_LATER_LONG_TERM]: [
                 {
                     totalPayments: 6,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
-                    minAmount: 199,
+                    minAmount: 49,
                     maxAmount: 2999.99
                 },
                 {
                     totalPayments: 12,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
-                    minAmount: 199,
-                    maxAmount: 20000
+                    minAmount: 49,
+                    maxAmount: 10000
                 },
                 {
                     totalPayments: 24,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 500,
-                    maxAmount: 20000
+                    maxAmount: 10000
                 },
                 {
                     totalPayments: 36,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 3000,
-                    maxAmount: 20000
+                    maxAmount: 10000
                 }
             ]
         }
     },
-    DEV_US_LONG_TERM_CYSP: {
+    DEV_US_LONG_TERM_SPENDING_POWER: {
         country: 'US',
         modalViews: [
+            {
+                template: 'v2_spending_power.json',
+                product: 'SPENDING_POWER'
+            },
             {
                 template: 'v2_long_term.json',
                 offersTemplate: 'v2_long_term.json',
@@ -2212,12 +2202,12 @@ export default {
                 product: OFFER.PAY_LATER_LONG_TERM
             },
             {
-                amount: 199,
+                amount: 49,
                 template: '/prequalification/long_term_single_gtz.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             },
             {
-                amount: 20000.01,
+                amount: 10000.01,
                 template: 'long_term_nq_gtz.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             }
@@ -2226,49 +2216,45 @@ export default {
             [OFFER.PAY_LATER_LONG_TERM]: [
                 {
                     totalPayments: 6,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
-                    minAmount: 199,
+                    minAmount: 49,
                     maxAmount: 2999.99
                 },
                 {
                     totalPayments: 12,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
-                    minAmount: 199,
-                    maxAmount: 20000
+                    minAmount: 49,
+                    maxAmount: 10000
                 },
                 {
                     totalPayments: 24,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 500,
-                    maxAmount: 20000
+                    maxAmount: 10000
                 },
                 {
                     totalPayments: 36,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 3000,
-                    maxAmount: 20000
+                    maxAmount: 10000
                 }
             ]
         }
     },
-    DEV_US_MULTI_RB_CYSP: {
+    DEV_US_MULTI_RB_SPENDING_POWER: {
         country: 'US',
         modalViews: [
             {
-                template: 'v2_product_list_rb.json',
-                product: 'PRODUCT_LIST'
+                template: 'v2_spending_power.json',
+                product: 'SPENDING_POWER'
             },
             {
                 template: 'v2_short_term.json',
                 product: OFFER.PAY_LATER_SHORT_TERM
-            },
-            {
-                template: 'v2_ppc_ni.json',
-                product: OFFER.PAYPAL_CREDIT_NO_INTEREST
             },
             {
                 template: 'v2_long_term_rb.json',
@@ -2288,22 +2274,17 @@ export default {
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 30,
+                amount: 10,
                 template: 'short_term_q.json',
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 1500.01,
-                template: 'ppc_ni_q.json',
-                product: OFFER.PAYPAL_CREDIT_NO_INTEREST
-            },
-            {
-                amount: 10000,
+                amount: 2000.01,
                 template: '/prequalification/long_term_multi_eqz.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             },
             {
-                amount: 20000.01,
+                amount: 10000.01,
                 template: 'long_term_nq_eqz.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             }
@@ -2314,17 +2295,8 @@ export default {
                     totalPayments: 4,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 30,
-                    maxAmount: 1500
-                }
-            ],
-            [OFFER.PAYPAL_CREDIT_NO_INTEREST]: [
-                {
-                    totalPayments: 6,
-                    apr: 0,
-                    nominalRate: 0,
-                    minAmount: 149,
-                    maxAmount: 9999.99
+                    minAmount: 10,
+                    maxAmount: 2000
                 }
             ],
             [OFFER.PAY_LATER_LONG_TERM]: [
@@ -2332,36 +2304,40 @@ export default {
                     totalPayments: 6,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 199,
+                    minAmount: 49,
                     maxAmount: 2999.99
                 },
                 {
                     totalPayments: 12,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 199,
-                    maxAmount: 20000
+                    minAmount: 49,
+                    maxAmount: 10000
                 },
                 {
                     totalPayments: 24,
                     apr: 0,
                     nominalRate: 0,
                     minAmount: 500,
-                    maxAmount: 20000
+                    maxAmount: 10000
                 },
                 {
                     totalPayments: 36,
                     apr: 0,
                     nominalRate: 0,
                     minAmount: 3000,
-                    maxAmount: 20000
+                    maxAmount: 10000
                 }
             ]
         }
     },
-    DEV_US_LONG_TERM_RB_CYSP: {
+    DEV_US_LONG_TERM_RB_SPENDING_POWER: {
         country: 'US',
         modalViews: [
+            {
+                template: 'v2_spending_power.json',
+                product: 'SPENDING_POWER'
+            },
             {
                 template: 'v2_long_term_rb.json',
                 offersTemplate: 'v2_long_term_rb.json',
@@ -2380,12 +2356,12 @@ export default {
                 product: OFFER.PAY_LATER_LONG_TERM
             },
             {
-                amount: 199,
+                amount: 49,
                 template: '/prequalification/long_term_single_eqz.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             },
             {
-                amount: 20000.01,
+                amount: 10000.01,
                 template: 'long_term_nq_eqz.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             }
@@ -2396,47 +2372,43 @@ export default {
                     totalPayments: 6,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 199,
+                    minAmount: 49,
                     maxAmount: 2999.99
                 },
                 {
                     totalPayments: 12,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 199,
-                    maxAmount: 20000
+                    minAmount: 49,
+                    maxAmount: 10000
                 },
                 {
                     totalPayments: 24,
                     apr: 0,
                     nominalRate: 0,
                     minAmount: 500,
-                    maxAmount: 20000
+                    maxAmount: 10000
                 },
                 {
                     totalPayments: 36,
                     apr: 0,
                     nominalRate: 0,
                     minAmount: 3000,
-                    maxAmount: 20000
+                    maxAmount: 10000
                 }
             ]
         }
     },
-    DEV_US_MULTI_RB_MIXED_CYSP: {
+    DEV_US_MULTI_RB_MIXED_SPENDING_POWER: {
         country: 'US',
         modalViews: [
             {
-                template: 'v2_product_list_rb.json',
-                product: 'PRODUCT_LIST'
+                template: 'v2_spending_power.json',
+                product: 'SPENDING_POWER'
             },
             {
                 template: 'v2_short_term.json',
                 product: OFFER.PAY_LATER_SHORT_TERM
-            },
-            {
-                template: 'v2_ppc_ni.json',
-                product: OFFER.PAYPAL_CREDIT_NO_INTEREST
             },
             {
                 template: 'v2_long_term_rb.json',
@@ -2456,22 +2428,17 @@ export default {
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 30,
+                amount: 10,
                 template: 'short_term_q.json',
                 product: OFFER.PAY_LATER_SHORT_TERM
             },
             {
-                amount: 1500.01,
-                template: 'ppc_ni_q.json',
-                product: OFFER.PAYPAL_CREDIT_NO_INTEREST
-            },
-            {
-                amount: 10000,
+                amount: 2000.01,
                 template: '/prequalification/long_term_multi_eqz_mixed.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             },
             {
-                amount: 20000.01,
+                amount: 10000.01,
                 template: 'long_term_nq_eqz.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             }
@@ -2482,17 +2449,8 @@ export default {
                     totalPayments: 4,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 30,
-                    maxAmount: 1500
-                }
-            ],
-            [OFFER.PAYPAL_CREDIT_NO_INTEREST]: [
-                {
-                    totalPayments: 6,
-                    apr: 0,
-                    nominalRate: 0,
-                    minAmount: 149,
-                    maxAmount: 9999.99
+                    minAmount: 10,
+                    maxAmount: 2000
                 }
             ],
             [OFFER.PAY_LATER_LONG_TERM]: [
@@ -2500,36 +2458,40 @@ export default {
                     totalPayments: 6,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 199,
+                    minAmount: 49,
                     maxAmount: 2999.99
                 },
                 {
                     totalPayments: 12,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 199,
-                    maxAmount: 20000
+                    minAmount: 49,
+                    maxAmount: 10000
                 },
                 {
                     totalPayments: 24,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 500,
-                    maxAmount: 20000
+                    maxAmount: 10000
                 },
                 {
                     totalPayments: 36,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 3000,
-                    maxAmount: 20000
+                    maxAmount: 10000
                 }
             ]
         }
     },
-    DEV_US_LONG_TERM_RB_MIXED_CYSP: {
+    DEV_US_LONG_TERM_RB_MIXED_SPENDING_POWER: {
         country: 'US',
         modalViews: [
+            {
+                template: 'v2_spending_power.json',
+                product: 'SPENDING_POWER'
+            },
             {
                 template: 'v2_long_term_rb.json',
                 offersTemplate: 'v2_long_term_rb.json',
@@ -2548,12 +2510,12 @@ export default {
                 product: OFFER.PAY_LATER_LONG_TERM
             },
             {
-                amount: 199,
+                amount: 49,
                 template: '/prequalification/long_term_single_eqz_mixed.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             },
             {
-                amount: 20000.01,
+                amount: 10000.01,
                 template: 'long_term_nq_eqz.json',
                 product: OFFER.PAY_LATER_LONG_TERM
             }
@@ -2564,29 +2526,29 @@ export default {
                     totalPayments: 6,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 199,
+                    minAmount: 49,
                     maxAmount: 2999.99
                 },
                 {
                     totalPayments: 12,
                     apr: 0,
                     nominalRate: 0,
-                    minAmount: 199,
-                    maxAmount: 20000
+                    minAmount: 49,
+                    maxAmount: 10000
                 },
                 {
                     totalPayments: 24,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 500,
-                    maxAmount: 20000
+                    maxAmount: 10000
                 },
                 {
                     totalPayments: 36,
-                    apr: 0,
+                    apr: 26,
                     nominalRate: 0,
                     minAmount: 3000,
-                    maxAmount: 20000
+                    maxAmount: 10000
                 }
             ]
         }
